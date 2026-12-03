@@ -26,8 +26,8 @@ export default function ChargingSwitch({ initial, ready, mode, prices }: { initi
           <input type="checkbox" checked={charging} disabled={!ready && !charging} onChange={(e) => { setCharging(e.target.checked); setMsg(null); }} />
           <span>Customers pay before filing a return with HMRC
             <small>
-              {`${gbp(prices.company.perReturn)} a return for a company filing its own (${gbp(prices.company.dormant)} dormant); ${gbp(prices.practice.perReturn)} for practices (${gbp(prices.practice.dormant)} dormant). `}
-              {"One payment covers the return, sending it again, and amending it. Practices can buy a yearly membership instead (below). Preparing, checking and HMRC's test service stay free. Administrators never pay."}
+              {`${gbp(prices.trading)} per company per year (${gbp(prices.dormant)} dormant), the same for everyone. `}
+              {"One payment covers the company's year: the CT600 and the accounts, sending either again, and amending the CT600. Accountants can buy a yearly membership instead (below). Preparing, checking and HMRC's test service stay free. Administrators never pay."}
               {!ready && " Add the Stripe secret key first."}
             </small>
           </span>

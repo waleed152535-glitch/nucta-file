@@ -13,9 +13,8 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { PRICES, SITE } from "./site";
 
 /** The filing fee in pounds, for one return (two-part returns over 12 months count as one). */
-export function feeAmount(kind: string, dormant: boolean): number {
-  const p = kind === "company" ? PRICES.company : PRICES.practice;
-  return dormant ? p.dormant : p.perReturn;
+export function feeAmount(_kind: string, dormant: boolean): number {
+  return dormant ? PRICES.dormant : PRICES.trading;
 }
 
 /** "Test" or "live" from the key's prefix; null for something that isn't a Stripe secret key. */

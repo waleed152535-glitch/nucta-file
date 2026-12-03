@@ -30,9 +30,7 @@ export interface Plan {
 }
 
 export const DEFAULT_PLANS: Plan[] = [
-  { key: "p30", name: "Small practice", returns: 30, price: 149, on: true },
-  { key: "p100", name: "Practice", returns: 100, price: 299, on: true },
-  { key: "p300", name: "Large practice", returns: 300, price: 749, on: true },
+  { key: "a100", name: "Accountant membership", returns: 100, price: 200, on: true },
 ];
 
 export const RENEW_DAYS = 30;

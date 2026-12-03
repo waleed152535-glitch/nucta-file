@@ -7,7 +7,7 @@ import type { Plan } from "@/lib/membership-rules";
 type Row = { key: string; name: string; returns: string; price: string; on: boolean };
 const toRow = (p: Plan): Row => ({ key: p.key, name: p.name, returns: String(p.returns), price: String(p.price), on: p.on });
 
-/** The yearly plans practices can buy: name, returns included, price. Changes apply to new purchases only. */
+/** The yearly plans accountants can buy: name, returns included, price. Changes apply to new purchases only. */
 export default function PlansEditor({ initial }: { initial: Plan[] }) {
   const [rows, setRows] = useState<Row[]>(initial.map(toRow));
   const [msg, setMsg] = useState<{ ok: boolean; text: string[] } | null>(null);
@@ -21,7 +21,7 @@ export default function PlansEditor({ initial }: { initial: Plan[] }) {
   });
   return (
     <div className="card" id="plans">
-      <div className="hd"><h3>Memberships for practices</h3><span className="note">A year of returns for one payment, bought from each practice&apos;s account page</span></div>
+      <div className="hd"><h3>Accountant memberships</h3><span className="note">A year of returns for one payment, bought from each accountant&apos;s account page</span></div>
       <div className="bd" style={{ overflowX: "auto" }}>
         <table className="paytable plans-edit">
           <thead><tr><th>Name</th><th className="num">Returns</th><th className="num">Price (£ a year)</th><th className="num">A return</th><th>On offer</th><th /></tr></thead>

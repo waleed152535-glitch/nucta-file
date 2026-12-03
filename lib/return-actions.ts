@@ -18,6 +18,7 @@ import {
 } from "./return-model";
 import { exceedsEighteenMonths, fromDay, toDay } from "./tax/dates";
 import { isAlreadyFiled } from "./hmrc-errors";
+import { gatewayUserId } from "./gateway-id";
 import { ct600Boxes, type Ct600Box } from "./ct600-boxes";
 import { accountingPeriodsOf, amendmentDeadline, computePeriodOfAccount } from "./tax/long-period";
 import { accountsDocument, accountsFilings, chApiReady, companyProfile, searchCompanies, type ChProfile, type ChSearchHit } from "./ch-api";
@@ -984,11 +985,11 @@ export async function fileReturnLive(
   if (mode === "off") return stop("Live filing isn't open for this account yet.", [live.why]);
   if (emailCheckNeeded(u)) return stop("Confirm your email address first.", [`Open the link we sent to ${u.email}, or press “Send the link again” at the top of the page. HMRC's receipt is emailed there.`]);
   if (!til && mode !== "on") return stop("Only HMRC's Test in Live check is open.", ["Real filing hasn't been switched on yet. Test in Live checks the return with HMRC's live service and files nothing."]);
-  const userId = signIn.userId.trim(), password = signIn.password;
+  const userId = gatewayUserId(signIn.userId), password = signIn.password;
   const notifyEmail = (signIn.notifyEmail ?? "").trim();
   if (notifyEmail && (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(notifyEmail) || notifyEmail.length > 129)) return stop("That email address for HMRC's confirmation doesn't look right.", ["Leave it to the HMRC account's own email, or type a full address."]);
   if (!userId || !password) return stop("Enter the Government Gateway user ID and password.", []);
-  if (/\s/.test(userId) || userId.length > 64) return stop("That user ID doesn't look right.", ["It's the Government Gateway user ID used to sign in to HMRC online services, with no spaces."]);
+  if (userId.length > 64) return stop("That user ID doesn't look right.", ["It's the Government Gateway user ID used to sign in to HMRC online services, usually 12 digits."]);
 
   const { r, p } = await prepared(id);
   if (!p) return stop("The return couldn't be opened.", [r.error ?? ""]);
@@ -1073,16 +1074,17 @@ export async function checkLiveFiling(id: string, part: number, signIn: LiveSign
   if (!p || !r.data) return stop("The return couldn't be opened.", [r.error ?? ""]);
   const rec = r.data.sent?.[String(part)];
   if (rec?.status !== "submitted-live" || !rec.correlationId) return stop("There's no filing of this return waiting for HMRC's answer.", []);
-  if (!signIn.userId.trim() || !signIn.password) return stop("Enter the same Government Gateway user ID and password used to file it.", []);
-  const config = liveConfig(signIn.userId.trim(), signIn.password, false);
+  const gid = gatewayUserId(signIn.userId);
+  if (!gid || !signIn.password) return stop("Enter the same Government Gateway user ID and password used to file it.", []);
+  const config = liveConfig(gid, signIn.password, false);
   const run = await askAgain(config, rec.correlationId, { maxWaitSeconds: 40 });
   const s = await store();
   const sid = randomUUID();
-  await s.db.insert(s.submissions).values({ id: sid, returnId: id, gatewayTest: false, messageClass: config.messageClass!, outcome: "running", correlationId: rec.correlationId, irmark: rec.irmark, errors: [], startedBy: maskId(signIn.userId.trim()) });
+  await s.db.insert(s.submissions).values({ id: sid, returnId: id, gatewayTest: false, messageClass: config.messageClass!, outcome: "running", correlationId: rec.correlationId, irmark: rec.irmark, errors: [], startedBy: maskId(gid) });
   const u = await currentUser();
   const live = await liveModeFor(u);
   return finishLive(id, part, sid, run, {
-    til: false, userId: signIn.userId.trim(), irmark: rec.irmark, pp: p.parts[part], parts: p.parts.length, accountsHtml: p.accountsHtml,
+    til: false, userId: gid, irmark: rec.irmark, pp: p.parts[part], parts: p.parts.length, accountsHtml: p.accountsHtml,
     filedAs: rec.filedAs, approval: rec.approval, notified: rec.notified,
     mail: u && live.settings.emailReceipt ? { to: u.email, sender: u.accountName || u.name, company: r.company!.name, utr: r.company!.utr } : null,
   });

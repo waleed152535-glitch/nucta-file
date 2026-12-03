@@ -69,7 +69,7 @@ function dust(canvas: HTMLCanvasElement, count: number) {
       m.x = (m.x + m.vx * dt * m.z + 1) % 1; m.y = (m.y + m.vy * dt * m.z + 1) % 1;
       const y = ((m.y - p * 0.35 * m.z) % 1 + 1) % 1;
       const a = (0.18 + 0.5 * m.z) * (0.6 + 0.4 * Math.sin(t * 0.0012 + m.tw));
-      ctx.fillStyle = m.warm ? `rgba(255,150,120,${a * 0.55})` : `rgba(170,195,255,${a * 0.45})`;
+      ctx.fillStyle = m.warm ? `rgba(196,44,12,${a * 0.28})` : `rgba(36,73,184,${a * 0.22})`;
       ctx.beginPath(); ctx.arc(m.x * w, y * h, 0.5 + m.z * 1.5, 0, 6.283); ctx.fill();
     }
   };
@@ -243,8 +243,8 @@ export default function Film({ charging = false }: { charging?: boolean }) {
               <h1>Every figure in the right box.</h1>
               <p className="price-line">
                 {charging
-                  ? <><b>{gbp(PRICES.company.perReturn)} a year</b> for the CT600 and accounts, or {gbp(PRICES.company.dormant)} for a dormant company. No subscription.</>
-                  : <><b>Free while we launch,</b> then {gbp(PRICES.company.perReturn)} a year for the CT600 and accounts, or {gbp(PRICES.company.dormant)} for a dormant company. No subscription.</>}
+                  ? <><b>{gbp(PRICES.trading)} a year</b> for the CT600 and accounts, or {gbp(PRICES.dormant)} for a dormant company. No subscription.</>
+                  : <><b>Free while we launch,</b> then {gbp(PRICES.trading)} a year for the CT600 and accounts, or {gbp(PRICES.dormant)} for a dormant company. No subscription.</>}
               </p>
               <p className="lede">Nucta Filings prepares a small company&apos;s accounts, works out its Corporation Tax and files the CT600 with HMRC, with the accounts and computation attached in iXBRL.</p>
               <CompanySearch id="hero-q" />

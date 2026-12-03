@@ -10,7 +10,7 @@ export default async function Accountants() {
   const [charging, all] = await Promise.all([chargingOn(), getPlans()]);
   const plans = all.filter((p) => p.on);
   const from = plans.length ? plans.reduce((a, b) => (a.price <= b.price ? a : b)) : null;
-  const yearly = from ? `, or a yearly membership from £${from.price.toLocaleString("en-GB")} for ${from.returns} returns` : "";
+  const yearly = from ? `, or an accountant membership: £${from.price.toLocaleString("en-GB")} a year for up to ${from.returns} companies` : "";
   return (
     <>
       <section className="page-top">
@@ -18,7 +18,7 @@ export default async function Accountants() {
           <div>
             <h1>Every client&apos;s return, in one list</h1>
             <p className="intro">For accountancy practices and company formation agents looking after small companies, including directors who live outside the UK.</p>
-            <div className="ctas"><Link href="/sign-up" className="s-btn big">Create a practice account</Link><Link href="/pricing" className="s-btn quiet big">Pricing</Link></div>
+            <div className="ctas"><Link href="/sign-up" className="s-btn big">Create an accountant account</Link><Link href="/pricing" className="s-btn quiet big">Pricing</Link></div>
           </div>
           <DashPreview />
         </div>
@@ -26,7 +26,7 @@ export default async function Accountants() {
       <section className="s-sec tight">
         <div className="wrap split">
           <div>
-            <h2>What a practice gets</h2>
+            <h2>What you get</h2>
             <p className="intro">The work of a year end, without the spreadsheet of deadlines beside it.</p>
           </div>
           <ul className="ticks">
@@ -36,7 +36,7 @@ export default async function Accountants() {
             <li><b>Your team, your client list.</b> Invite colleagues, bring every client across from Companies House in one go, and keep notes and to-dos on each company.</li>
             <li><b>Last year carried forward.</b> Pools, losses, reserves, loan balances and comparatives come across when you start the next return.</li>
             <li><b>File as agent.</b> Use your HMRC agent sign-in for clients who have authorised you for Corporation Tax. The sign-in is never stored.</li>
-            <li><b>Your clients stay yours.</b> A practice account sees only its own companies; nobody else can.</li>
+            <li><b>Your clients stay yours.</b> An accountant account sees only its own companies; nobody else can.</li>
           </ul>
         </div>
       </section>
@@ -51,8 +51,8 @@ export default async function Accountants() {
           </ol>
           <p className="small" style={{ marginTop: 32 }}>
             {charging
-              ? <>Practices pay {gbp(PRICES.practice.perReturn)} per company per year, CT600 and accounts together ({gbp(PRICES.practice.dormant)} for a dormant company){yearly}. </>
-              : <>Free while we launch. Later, practices will pay {gbp(PRICES.practice.perReturn)} per company per year, CT600 and accounts together ({gbp(PRICES.practice.dormant)} for a dormant company){yearly} — and we&apos;ll tell you before any charge starts. </>}
+              ? <>Accountants pay the same as everyone: {gbp(PRICES.trading)} per company per year, CT600 and accounts together ({gbp(PRICES.dormant)} for a dormant company){yearly}. </>
+              : <>Free while we launch. Later, accountants will pay the same as everyone: {gbp(PRICES.trading)} per company per year, CT600 and accounts together ({gbp(PRICES.dormant)} for a dormant company){yearly} — and we&apos;ll tell you before any charge starts. </>}
             <Link href="/pricing">Pricing</Link>
           </p>
         </div>

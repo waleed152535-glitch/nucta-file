@@ -132,7 +132,7 @@ export default async function Home() {
               <li>Last year&apos;s closing figures carried into this year by themselves.</li>
               <li>File as the client&apos;s agent with your own HMRC sign-in.</li>
             </ul>
-            <p style={{ marginTop: 34 }}><Link href="/accountants" className="s-btn quiet">How it works for practices</Link></p>
+            <p style={{ marginTop: 34 }}><Link href="/accountants" className="s-btn quiet">How it works for accountants</Link></p>
           </div>
           <DashPreview />
         </div>
@@ -176,11 +176,9 @@ export default async function Home() {
             <p className="intro">Prepare, approve and file as many returns as you like, free. When charging starts we&apos;ll tell you first — nothing is ever charged without your agreement.</p>
           )}
           <div className="price-row">
-            {charging
-              ? <div><b>{gbp(PRICES.company.dormant)}</b><p>A dormant company, for the year.</p></div>
-              : <div><b>£0</b><p>Now: every return, filed with HMRC, with the accounts for Companies House.</p></div>}
-            <div><b>{gbp(PRICES.company.perReturn)}</b><p>{charging ? "A company, for the year: the CT600 to HMRC and the accounts to Companies House." : `Later, a company for the year: the CT600 to HMRC and the accounts to Companies House. ${gbp(PRICES.company.dormant)} for a dormant company.`}</p></div>
-            <div><b>{gbp(PRICES.practice.perReturn)}</b><p>{charging ? "Per" : "Later, per"} return, for practices filing for clients. {gbp(PRICES.practice.dormant)} for a dormant company{from ? `, or a yearly membership from ${gbp(from.price)} for ${from.returns} returns` : ""}.</p></div>
+            <div><b>{gbp(PRICES.dormant)}</b><p>{charging ? "" : "Later: "}a dormant company, for the year. Dormant accounts and the CT600.</p></div>
+            <div><b>{gbp(PRICES.trading)}</b><p>{charging ? "" : "Later: "}a trading company, for the year. The CT600 to HMRC and the accounts to Companies House.</p></div>
+            {from && <div><b>{gbp(from.price)}</b><p>{charging ? "" : "Later: "}an accountant membership, for a year of up to {from.returns} company-years.</p></div>}
           </div>
           <p style={{ marginTop: 28 }}><Link href="/pricing">See pricing in full</Link></p>
         </div>

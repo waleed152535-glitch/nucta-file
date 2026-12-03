@@ -20,8 +20,11 @@ export const SITE = {
  * every return can be prepared, checked and tested free.
  */
 export const PRICES = {
-  company: { perReturn: 18, dormant: 8 },
-  practice: { perReturn: 18, dormant: 8 },
+  /** One fee per company per year, covering the CT600 and the accounts. Everyone pays the same. */
+  trading: 18,
+  dormant: 8,
+  /** Not on sale yet: shown on the pricing page as coming soon. */
+  api: { price: 399, filings: 300 },
 };
 
 export const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;

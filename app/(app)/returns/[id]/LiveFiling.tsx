@@ -205,7 +205,7 @@ export default function LiveFiling({ returnId, preview, refreshKey, onFiled, onT
                 </button>
               </div>
               <div className="row2">
-                <div className="field"><label>Government Gateway user ID<span className="hint">{as === "agent" ? "your agent user ID" : "the company's user ID"}</span></label>
+                <div className="field"><label>Government Gateway user ID<span className="hint">{as === "agent" ? "your agent user ID" : "the company's user ID"} · with or without spaces</span></label>
                   <input value={signIn.userId} autoComplete="off" spellCheck={false} onChange={(e) => setSignIn({ ...signIn, userId: e.target.value })} />
                 </div>
                 <div className="field"><label>Password<span className="hint">used once, never stored</span></label>

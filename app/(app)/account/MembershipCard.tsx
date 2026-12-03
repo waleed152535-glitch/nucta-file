@@ -8,7 +8,7 @@ const gbp = (n: number) => `£${n.toLocaleString("en-GB", { minimumFractionDigit
 const day = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 /**
- * A practice's yearly membership: how much of the current one is used, and
+ * An accountant's yearly membership: how much of the current one is used, and
  * the plans to buy or renew. Paid on Stripe's page, like a filing fee.
  */
 export default function MembershipCard({ v, notice }: { v: MembershipView; notice?: { tone: "good" | "bad" | "info"; text: string } }) {
@@ -71,7 +71,7 @@ export default function MembershipCard({ v, notice }: { v: MembershipView; notic
         {buyable && v.testMode && <p className="note">Stripe test mode: use card 4242 4242 4242 4242. No money moves.</p>}
         <p className="note" style={{ marginBottom: 0 }}>
           Each company&apos;s year uses one place, covering its CT600 and its accounts. Sending either again, filing both parts of a period over 12 months, and amending the CT600 later use nothing more.
-          Without a membership, each company&apos;s year is {gbp(PRICES.practice.perReturn)} ({gbp(PRICES.practice.dormant)} for a dormant company).
+          Without a membership, each company&apos;s year is {gbp(PRICES.trading)} ({gbp(PRICES.dormant)} for a dormant company).
         </p>
       </div>
     </div>

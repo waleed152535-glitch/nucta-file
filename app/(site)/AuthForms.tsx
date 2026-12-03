@@ -39,7 +39,7 @@ export function SignUpForm({ company }: { company?: string }) {
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="f" style={{ marginBottom: 6 }}><span style={{ marginBottom: 0 }}>Who is it for?</span></legend>
         <div className="choice">
-          <label><input type="radio" name="kind" value="practice" defaultChecked /><b>A practice</b>Accountants and formation agents with clients</label>
+          <label><input type="radio" name="kind" value="practice" defaultChecked /><b>An accountant</b>Accountants and formation agents with clients</label>
           <label><input type="radio" name="kind" value="company" /><b>My company</b>A director filing their own company&apos;s return</label>
         </div>
       </fieldset>

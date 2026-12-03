@@ -66,7 +66,8 @@ export async function chargingOn(): Promise<boolean> {
 
 // ---- memberships: the plans, and an account's memberships ----
 
-const PLANS_KEY = "plans";
+// A new key for the December 2026 prices: plans saved under the old one are left behind.
+const PLANS_KEY = "plans-2";
 
 export async function getPlans(): Promise<Plan[]> {
   try {

@@ -199,7 +199,7 @@ export async function getPaymentsAdmin(): Promise<PaymentsAdminView> {
 }
 
 /** Website pages whose wording depends on whether charging is on, and on the plans. */
-const SITE_PRICE_PAGES = ["/", "/pricing", "/accountants"];
+const SITE_PRICE_PAGES = ["/", "/pricing", "/accountants", "/dormant-company-accounts"];
 
 export async function updateCharging(next: { charging: boolean; confirm?: boolean }): Promise<{ ok: boolean; problem?: string; settings?: BillingSettings }> {
   const u = await currentUser();

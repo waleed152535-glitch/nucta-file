@@ -3,7 +3,7 @@ import { PRICES, SITE } from "@/lib/site";
 import { chargingOn, getPlans } from "@/lib/billing";
 import PricingTabs from "./PricingTabs";
 
-export const metadata = pageMeta({ title: "Pricing", path: "/pricing", description: "Nucta Filings pricing: £8 a year for a dormant company and £18 a year for a trading company, covering the CT600 to HMRC and the accounts to Companies House. Accountant membership £200 a year for up to 100 companies." });
+export const metadata = pageMeta({ title: "Pricing: CT600 and accounts from £8 a year", path: "/pricing", description: "£8 a year for a dormant company, £18 for a trading company: the CT600 to HMRC and accounts to Companies House, no VAT. Accountants £200 a year." });
 
 // Built once, and rebuilt when charging is switched on or off or the plans change (lib/billing-actions.ts).
 

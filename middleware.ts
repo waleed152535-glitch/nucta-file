@@ -24,7 +24,7 @@ import { canonicalHost } from "@/lib/site";
 const PRIVATE = ["/dashboard", "/companies", "/returns", "/deadlines", "/calendar.ics", "/gateway", "/live-filing", "/payments", "/companies-house", "/log", "/settings", "/status", "/account", "/help", "/dormant"];
 
 /** Pages that have a Markdown copy, by the path the copy is asked for at. */
-const MARKDOWN = /^\/(?:guides\/[a-z0-9-]+|guides|corporation-tax-calculator|index|sitemap)\.md$/;
+const MARKDOWN = /^\/(?:guides\/[a-z0-9-]+|guides|corporation-tax-calculator|dormant-company-accounts|pricing|index|sitemap)\.md$/;
 
 function toCanonicalHost(req: NextRequest): NextResponse | null {
   if (process.env.VERCEL_ENV !== "production") return null; // previews and local runs answer where they are

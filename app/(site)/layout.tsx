@@ -20,6 +20,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             <h4>Product</h4>
             <ul>
               <li><Link href="/features">Features</Link></li>
+              <li><Link href="/dormant-company-accounts">Dormant company accounts</Link></li>
               <li><Link href="/check">Deadline checker</Link></li>
               <li><Link href="/corporation-tax-calculator">Corporation Tax calculator</Link></li>
               <li><Link href="/accountants">For accountants</Link></li>
@@ -31,6 +32,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             <h4>Guides</h4>
             <ul>
               <li><Link href="/guides/file-ct600-yourself">File a CT600 yourself</Link></li>
+              <li><Link href="/guides/ct600-software-prices-compared">CT600 software prices compared</Link></li>
               <li><Link href="/guides/corporation-tax-deadlines-penalties">Deadlines and penalties</Link></li>
               <li><Link href="/guides/micro-entity-or-small-company-accounts">Micro or small accounts</Link></li>
               <li><Link href="/guides/hmrc-online-filing-closed">HMRC&apos;s free service has closed</Link></li>

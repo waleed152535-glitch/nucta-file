@@ -32,7 +32,10 @@ export interface PageSeo {
 const SHARE_ALT = "Nucta Filings: Company Tax Returns and accounts for small UK companies";
 
 export function pageMeta(p: PageSeo): Metadata {
-  const full = p.absoluteTitle ? p.title : `${p.title} — ${SITE.product}`;
+  // Search results show about 60 characters of a title: a long title goes without the product name rather than lose its end.
+  const brand = !p.absoluteTitle && `${p.title} — ${SITE.product}`.length <= 62;
+  p = { ...p, absoluteTitle: !brand };
+  const full = brand ? `${p.title} — ${SITE.product}` : p.title;
   const images = p.image === null ? undefined : [{ url: p.image ?? "/opengraph-image", width: 1200, height: 630, alt: SHARE_ALT }];
   const article = p.type === "article"
     ? { publishedTime: p.published ?? p.modified, modifiedTime: p.modified }
@@ -145,6 +148,32 @@ export function articleGraph(a: { title: string; description: string; path: stri
       },
       breadcrumbs([{ name: "Home", path: "/" }, { name: a.section, path: "/guides" }, { name: a.title, path: a.path }]),
       organization(),
+    ],
+  };
+}
+
+/** A page about one thing Nucta Filings does, with its questions and answers as they appear on the page. */
+export function serviceGraph(a: { title: string; description: string; path: string; faq: { q: string; a: string }[] }): Thing {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        name: a.title,
+        description: a.description,
+        url: absolute(a.path),
+        inLanguage: "en-GB",
+        isPartOf: { "@id": SITE_ID() },
+        about: { "@id": APP_ID() },
+        publisher: { "@id": ORG_ID() },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: a.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+      breadcrumbs([{ name: "Home", path: "/" }, { name: a.title, path: a.path }]),
+      organization(),
+      softwareApplication(),
     ],
   };
 }

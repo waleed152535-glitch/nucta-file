@@ -843,3 +843,6 @@ html:has(.site),body:has(.site){background:#F6F7F9;}
 @media (max-width:420px){
   .s-head .s-actions .s-btn{padding:9px 12px;font-size:14px;white-space:nowrap;}
 }
+.price-tag{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-top:26px;}
+.price-tag b{font-family:var(--display);font-size:56px;line-height:1;font-weight:700;letter-spacing:-.045em;color:var(--text);}
+.price-tag span{font-size:15.5px;color:var(--text-3);}

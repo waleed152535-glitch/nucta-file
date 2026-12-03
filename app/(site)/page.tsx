@@ -11,7 +11,7 @@ import JsonLd from "@/components/JsonLd";
 // (lib/billing-actions.ts), so its prices follow the switch on the Payments page.
 
 export const metadata = pageMeta({
-  title: "Nucta Filings — CT600 software and accounts for small UK companies",
+  title: "CT600 software for small UK companies — Nucta Filings",
   absoluteTitle: true,
   path: "/",
   description: "Prepare a small company's accounts, work out its Corporation Tax and file the CT600 with HMRC, with the iXBRL accounts and tax computation attached.",
@@ -176,7 +176,7 @@ export default async function Home() {
             <p className="intro">Prepare, approve and file as many returns as you like, free. When charging starts we&apos;ll tell you first — nothing is ever charged without your agreement.</p>
           )}
           <div className="price-row">
-            <div><b>{gbp(PRICES.dormant)}</b><p>{charging ? "" : "Later: "}a dormant company, for the year. Dormant accounts and the CT600.</p></div>
+            <div><b>{gbp(PRICES.dormant)}</b><p>{charging ? "" : "Later: "}a dormant company, for the year. <Link href="/dormant-company-accounts">Dormant accounts</Link> and the nil CT600.</p></div>
             <div><b>{gbp(PRICES.trading)}</b><p>{charging ? "" : "Later: "}a trading company, for the year. The CT600 to HMRC and the accounts to Companies House.</p></div>
             {from && <div><b>{gbp(from.price)}</b><p>{charging ? "" : "Later: "}an accountant membership, for a year of up to {from.returns} company-years.</p></div>}
           </div>

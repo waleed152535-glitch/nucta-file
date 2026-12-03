@@ -20,6 +20,56 @@ export interface Guide {
 
 export const GUIDES: Guide[] = [
   {
+    slug: "ct600-software-prices-compared",
+    title: "CT600 software prices compared: what a small company pays in 2026",
+    short: "CT600 software prices compared",
+    summary: "What a small or dormant company pays to file its CT600 and accounts now HMRC's free service has closed, from providers' own price lists, checked 3 December 2026.",
+    updated: "2026-12-03",
+    sections: [
+      {
+        heading: "Why every company now needs software",
+        paragraphs: [
+          "HMRC closed its free Company Accounts and Tax Online service on 31 March 2026. A company's CT600 now goes to HMRC through commercial software, with the accounts and tax computation in iXBRL, and Companies House is moving every company to software-only accounts filing by April 2028.",
+          "For a small company the choice mostly comes down to price, whether one fee covers both HMRC and Companies House, and whether VAT is added on top.",
+        ],
+      },
+      {
+        heading: "Prices, as each provider lists them",
+        paragraphs: [
+          "Nucta Filings: £8 a year for a dormant company and £18 a year for a trading company, covering the CT600 and the accounts to Companies House, with no VAT on top. Accountants can pay £200 a year for up to 100 companies. Filing is free while Nucta Filings launches.",
+          "WeFile: £15 per filing for a dormant company and £25 per filing for a trading company, plus VAT, each covering the CT600 and the Companies House accounts. An accountant membership is £250 a year plus VAT for up to 100 filings.",
+          "TinyTax: £20 a year plus VAT for a dormant company, £79 a year plus VAT for one trading company, and plans for several companies from £99 a year plus VAT.",
+          "Inform Direct: dormant accounts prepared and filed for £25 plus VAT.",
+          "Prices change; check each provider's own page before you buy. These were read from the providers' websites on 3 December 2026.",
+        ],
+      },
+      {
+        heading: "What to check besides the price",
+        paragraphs: [
+          "Whether the fee covers both filings. A company files accounts with Companies House and, if trading or asked by HMRC, a CT600; some prices cover one, some both.",
+          "Whether VAT is added. A business that isn't VAT registered can't reclaim it, so £25 plus VAT is £30.",
+          "Whether the tax is worked out for you: marginal relief, associated companies, capital allowances, director's loans and first accounts longer than 12 months are where hand-made returns usually go wrong.",
+          "Whether HMRC's errors are explained. A rejected return comes back with a code; good software says what it means and what to change.",
+          "Whether amendments cost extra. Correcting a return HMRC have accepted is common in the first year.",
+        ],
+      },
+      {
+        heading: "HMRC recognition",
+        paragraphs: [
+          "HMRC keep a list of software that has passed their recognition process, but they say themselves that recognition is optional and doesn't mean they endorse a product. What matters is that the software files through HMRC's own submission service and gives you HMRC's receipt. Nucta Filings is registered with HMRC as a software developer and files directly with HMRC; it will apply for recognition once it meets HMRC's conditions.",
+        ],
+      },
+    ],
+    sources: [
+      { label: "GOV.UK: Closure of the service to file your company accounts and tax return", url: "https://www.gov.uk/guidance/closure-of-the-service-to-file-your-company-accounts-and-tax-return" },
+      { label: "GOV.UK: Find software for filing company accounts", url: "https://www.gov.uk/software-company-accounts" },
+      { label: "WeFile pricing", url: "https://wefile.co.uk/" },
+      { label: "TinyTax pricing", url: "https://www.tinytax.co.uk/" },
+      { label: "Inform Direct: dormant accounts", url: "https://www.informdirect.co.uk/features/dormant-accounts/" },
+    ],
+    related: ["hmrc-online-filing-closed", "file-ct600-yourself", "dormant-company-tax-return"],
+  },
+  {
     slug: "hmrc-online-filing-closed",
     title: "HMRC's free Company Tax Return service has closed: what to do now",
     summary: "Since 1 April 2026, Company Tax Returns go to HMRC through commercial software. Here is what that means for a small company.",
@@ -128,7 +178,7 @@ export const GUIDES: Guide[] = [
         heading: "Companies House",
         paragraphs: [
           "Every company files accounts with Companies House each year, dormant or not. Dormant accounts are short: a balance sheet, usually just the share capital, and a statement that the company was dormant and is exempt from audit under section 480 of the Companies Act 2006.",
-          "In Nucta Filings, answer yes to the dormant question in the first step. The figures steps are skipped, the accounts are prepared as dormant accounts, and a nil return is ready if HMRC ask for one.",
+          "In Nucta Filings, answer yes to the dormant question in the first step. The figures steps are skipped, the accounts are prepared as dormant accounts, and a nil return is ready if HMRC ask for one. Filing a dormant company's accounts costs £8 a year.",
         ],
       },
     ],

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   saveReturn, previewReturn, sendReturnToTest, startAmendment,
-  type ReturnPreview, type SendResult, priorFromCompaniesHouse
+  type ReturnPreview, type SendResult, priorFromCompaniesHouse, type SubmissionRow,
 } from "@/lib/return-actions";
 import type { ReturnData } from "@/lib/return-model";
 import { SCOPE_QUESTIONS } from "@/lib/tax/scope";
@@ -49,11 +49,16 @@ const DISPOSAL_POOLS: { key: DisposalPool; label: string }[] = [
   { key: "fullExpensing", label: "New equipment that had full expensing (100%)" },
 ];
 
+const OUTCOME_WORDS: Record<string, string> = {
+  accepted: "accepted", rejected: "rejected — nothing filed", timeout: "sent, HMRC still processing", error: "failed before HMRC answered",
+  running: "being sent", blocked: "not sent",
+};
+
 export default function ReturnWizard(props: {
   id: string; periodStart: string; periodEnd: string; status: string;
   company: { id: string; name: string; companyNo: string | null; utr: string | null };
   initial: ReturnData;
-  submissions: { at: string; outcome: string; correlationId: string | null; test: boolean; receipt: boolean; period: string | null }[];
+  submissions: SubmissionRow[];
   /** 8 opens straight on "Review and file", as when coming back from paying. */
   initialStep?: number;
   /** How a card payment went, when coming back from Stripe. */
@@ -824,6 +829,19 @@ export default function ReturnWizard(props: {
                         <div className="kv"><span className="k">Due by</span><span className="v">{longDate(pt.taxDue)}</span></div>
                       </div>
                     </div>
+                    {pt.boxes.length > 0 && (
+                      <details style={{ marginBottom: 8 }}>
+                        <summary className="note" style={{ cursor: "pointer" }}>The CT600 box by box</summary>
+                        <table className="paytable" style={{ marginTop: 6 }}>
+                          <tbody>
+                            {pt.boxes.map((b, i) => (
+                              <tr key={`${b.box}-${i}`}><td className="mono" style={{ width: 56 }}>{b.box}</td><td>{b.label}</td><td className="num">{b.plain ? String(b.amount) : gbp(b.amount, true)}</td></tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <p className="note" style={{ marginTop: 6 }}>These are the boxes on HMRC&apos;s CT600 form, filled in from the figures above. Boxes left blank on the form aren&apos;t listed.</p>
+                      </details>
+                    )}
                     {preview.amended && pt.changed === false && (
                       <p className="note">This return is the same as the one HMRC already have, so it doesn&apos;t need sending again.</p>
                     )}
@@ -904,12 +922,28 @@ export default function ReturnWizard(props: {
                 </>
               )}
               {props.submissions.length > 0 && (
-                <div style={{ marginTop: 16 }}>
-                  <div className="note">Earlier sends of this return</div>
-                  {props.submissions.map((s, i) => (
-                    <div className="kv" key={i}><span className="k mono">{new Date(s.at).toLocaleString("en-GB")}{s.test ? " · test" : " · LIVE"}{s.period ? ` · ${s.period}` : ""}</span><span className="v">{s.outcome}</span></div>
-                  ))}
-                </div>
+                <details style={{ marginTop: 16 }}>
+                  <summary className="note" style={{ cursor: "pointer" }}>Filing history: every time this return went to HMRC ({props.submissions.length})</summary>
+                  <table className="paytable" style={{ marginTop: 6 }}>
+                    <tbody>
+                      {props.submissions.map((x) => (
+                        <tr key={x.id}>
+                          <td style={{ whiteSpace: "nowrap", verticalAlign: "top" }}>{new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+                          <td style={{ verticalAlign: "top" }}>
+                            <b>{x.test ? "HMRC test service" : x.til ? "Test in Live (nothing filed)" : "Filed for real"}</b> · {OUTCOME_WORDS[x.outcome] ?? x.outcome}
+                            {x.period && <span className="note"> · {x.period}</span>}
+                            {x.correlationId && <div className="note mono">HMRC reference {x.correlationId}</div>}
+                            {x.errors.length > 0 && <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{x.errors.map((e, i) => <li key={i} className="note">{e}</li>)}</ul>}
+                          </td>
+                          <td className="num" style={{ verticalAlign: "top" }}>
+                            {x.hasEnvelope && <a className="linkish" href={`/returns/${props.id}/attempts/${x.id}`}>What was sent (XML)</a>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="note" style={{ marginTop: 6 }}>Passwords are never kept, and the Government Gateway user ID is hidden in the copies.</p>
+                </details>
               )}
             </div>
           </div>

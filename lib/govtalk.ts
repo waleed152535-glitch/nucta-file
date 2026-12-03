@@ -1,3 +1,4 @@
+import { hmrcErrorHelp } from "./hmrc-errors";
 /**
  * Talks to HMRC's Transaction Engine.
  *
@@ -339,16 +340,9 @@ export function receiptText(receipt: string | null): string | null {
   return text || null;
 }
 
-/** Turns HMRC's error codes into something a person can act on. */
+/** Turns HMRC's error codes into something a person can act on: their words, then what to do (lib/hmrc-errors.ts). */
 export function explain(e: GovTalkError): string {
-  const n = e.number ?? "";
-  const known: Record<string, string> = {
-    "1046": "Authentication failed — the user ID or password is wrong, or the account isn't enabled for Corporation Tax. Several wrong tries can lock a Government Gateway account.",
-    "3001": "The message failed schema validation. The XML doesn't match HMRC's CT600 schema.",
-    "5012": "Authentication failure — check the sender ID and password against the credentials HMRC issued.",
-    "1001": "The submission is a duplicate of one already received.",
-    "9001": "The IRmark doesn't match what HMRC calculated. The digest or canonicalisation is wrong.",
-  };
-  const hint = known[n];
-  return hint ? `${e.text} — ${hint}` : e.text;
+  const help = hmrcErrorHelp(e);
+  const said = `${e.number ? `Error ${e.number}: ` : ""}${e.text}`;
+  return help ? `${said} — ${help}` : said;
 }

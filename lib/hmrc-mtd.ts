@@ -25,8 +25,16 @@ import { fraudHeaders, hmrcVatError, type ClientInfo } from "./vat-rules";
 
 export type MtdEnv = "sandbox" | "production";
 export const mtdEnv = (): MtdEnv => (process.env.HMRC_MTD_ENV === "production" ? "production" : "sandbox");
+
+/**
+ * VAT returns are open to customers only once HMRC have given production
+ * credentials. Until then (the sandbox), only Nucta Filings' administrators
+ * can use them, for testing; customers see that VAT is coming.
+ */
+export const vatForCustomers = (): boolean => mtdReady() && mtdEnv() === "production";
+export const vatAllowed = (u: { admin: boolean } | null | undefined): boolean => Boolean(u) && (vatForCustomers() || (Boolean(u!.admin) && mtdReady()));
 export const mtdReady = () => Boolean((process.env.HMRC_MTD_CLIENT_ID ?? "").trim() && (process.env.HMRC_MTD_CLIENT_SECRET ?? "").trim());
-export const PRODUCT_VERSION = "57";
+export const PRODUCT_VERSION = "59";
 
 const BASES: Record<MtdEnv, { api: string; authorize: string }> = {
   sandbox: { api: "https://test-api.service.hmrc.gov.uk", authorize: "https://test-www.tax.service.gov.uk/oauth/authorize" },

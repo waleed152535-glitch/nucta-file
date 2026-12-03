@@ -17,6 +17,8 @@ import {
   type ReturnData, type SentRecord,
 } from "./return-model";
 import { exceedsEighteenMonths, fromDay, toDay } from "./tax/dates";
+import { isAlreadyFiled } from "./hmrc-errors";
+import { ct600Boxes, type Ct600Box } from "./ct600-boxes";
 import { accountingPeriodsOf, amendmentDeadline, computePeriodOfAccount } from "./tax/long-period";
 import { accountsDocument, accountsFilings, chApiReady, companyProfile, searchCompanies, type ChProfile, type ChSearchHit } from "./ch-api";
 import { priorFromAccounts } from "./ch-accounts-read";
@@ -583,7 +585,37 @@ export interface LoadedReturn {
   id?: string; status?: string; periodStart?: string; periodEnd?: string;
   company?: { id: string; name: string; companyNo: string | null; utr: string | null };
   data?: ReturnData;
-  submissions?: { at: string; outcome: string; correlationId: string | null; test: boolean; receipt: boolean; period: string | null }[];
+  submissions?: SubmissionRow[];
+}
+
+/** One attempt to send a return to HMRC: when, where, what HMRC said, and what to do about it. */
+export interface SubmissionRow {
+  id: string;
+  at: string;
+  outcome: string;
+  correlationId: string | null;
+  test: boolean;
+  /** Test in Live: checked by HMRC's live service, nothing filed. */
+  til: boolean;
+  receipt: boolean;
+  period: string | null;
+  /** HMRC's errors, each with what to do about it. */
+  errors: string[];
+  /** Whether what was sent can be downloaded (password removed). */
+  hasEnvelope: boolean;
+}
+
+/** What was sent to HMRC in one attempt, with the password removed and the user ID hidden. */
+export async function submissionEnvelope(returnId: string, submissionId: string): Promise<{ ok: boolean; xml?: string; error?: string }> {
+  const u = await currentUser();
+  if (!u) return { ok: false, error: SIGNED_OUT };
+  const s = await store();
+  const r = await ownReturn(s, u, returnId);
+  if (!r) return { ok: false, error: "That return isn't in Nucta Filings." };
+  const [row] = await s.db.select({ envelope: s.submissions.envelope, test: s.submissions.gatewayTest }).from(s.submissions)
+    .where(s.and(s.eq(s.submissions.id, submissionId), s.eq(s.submissions.returnId, returnId)));
+  if (!row?.envelope) return { ok: false, error: "There's no copy of that attempt." };
+  return { ok: true, xml: row.test ? redact(row.envelope) : redactLive(row.envelope) };
 }
 
 export async function getReturn(id: string): Promise<LoadedReturn> {
@@ -596,8 +628,9 @@ export async function getReturn(id: string): Promise<LoadedReturn> {
     const [c] = await s.db.select().from(s.companies).where(s.eq(s.companies.id, r.companyId));
     const subs = await s.db.select({
       startedAt: s.submissions.startedAt, outcome: s.submissions.outcome, correlationId: s.submissions.correlationId,
-      gatewayTest: s.submissions.gatewayTest, receipt: s.submissions.receipt,
-    }).from(s.submissions).where(s.eq(s.submissions.returnId, id)).orderBy(s.desc(s.submissions.startedAt));
+      gatewayTest: s.submissions.gatewayTest, receipt: s.submissions.receipt, id: s.submissions.id, messageClass: s.submissions.messageClass,
+      errors: s.submissions.errors, hasEnvelope: s.sql<boolean>`${s.submissions.envelope} is not null`,
+    }).from(s.submissions).where(s.and(s.eq(s.submissions.returnId, id), s.ne(s.submissions.messageClass, "CH-Accounts"))).orderBy(s.desc(s.submissions.startedAt));
     const data = normaliseReturnData(r.data as Partial<ReturnData>);
     const periodOf = (cid: string | null) => {
       const rec = cid ? Object.values(data.sent ?? {}).find((x) => x.correlationId === cid) : undefined;
@@ -607,7 +640,11 @@ export async function getReturn(id: string): Promise<LoadedReturn> {
       ok: true, id: r.id, status: r.status, periodStart: r.periodStart, periodEnd: r.periodEnd,
       company: { id: c.id, name: c.name, companyNo: c.companyNo, utr: c.utr },
       data,
-      submissions: subs.map((x) => ({ at: x.startedAt.toISOString(), outcome: x.outcome, correlationId: x.correlationId, test: x.gatewayTest, receipt: Boolean(x.receipt), period: periodOf(x.correlationId) })),
+      submissions: subs.map((x) => ({
+        id: x.id, at: x.startedAt.toISOString(), outcome: x.outcome, correlationId: x.correlationId, test: x.gatewayTest,
+        til: /-TIL$/i.test(x.messageClass), receipt: Boolean(x.receipt), period: periodOf(x.correlationId),
+        errors: (x.errors ?? []).map(explain), hasEnvelope: Boolean(x.hasEnvelope),
+      })),
     };
   } catch (e) {
     return { ok: false, error: msg(e) };
@@ -656,6 +693,8 @@ export interface PartPreview {
   /** When this period's tax is due. */
   taxDue: string;
   computationHtml: string | null;
+  /** The CT600's main boxes and what goes in them. */
+  boxes: Ct600Box[];
   /** What happened when this return was last sent, if it has been. */
   sent: SentRecord | null;
   /** For an amendment: whether this period's return differs from the one HMRC have. */
@@ -724,6 +763,7 @@ export async function previewReturn(id: string): Promise<ReturnPreview> {
         loans: x.loans?.needed ? { a80: x.loans.a80, a75: x.loans.a75, amendmentDue: x.loans.amendmentDue, dueDate: x.loans.dueDate } : null,
         taxDue: x.taxDue,
         computationHtml: x.computationHtml,
+        boxes: r.data?.dormant ? [] : ct600Boxes(c, x.figures.pl.turnover, x.loans?.needed ? x.loans.a80 : 0, x.periodFrom),
         sent: r.data?.sent?.[String(n)] ?? null,
         changed: was?.ok && was.parts[n] ? body(was.parts[n].ct600) !== body(x.ct600) : was ? true : null,
         til: r.data?.til?.[String(n)] ?? null,
@@ -906,6 +946,8 @@ export interface LiveResult extends SendResult {
   receiptText: string | null;
   /** Set when HMRC accepted but Nucta Filings couldn't save the receipt: keep the one on screen. */
   receiptNotSaved: boolean;
+  /** HMRC said they already have a return for this period: offer to record it, or to amend it. */
+  alreadyFiled?: boolean;
 }
 
 /**
@@ -1111,5 +1153,39 @@ async function finishLive(
       : (filed ? "Filed with HMRC." : run.outcome === "rejected" ? "HMRC rejected the return. It has not been filed." : run.outcome === "timeout" ? "Sent to HMRC — waiting for their answer." : "The filing failed before HMRC could answer. It has not been filed."),
     detail, correlationId: run.correlationId, irmark: x.irmark, receipt: Boolean(run.receipt),
     filed, receiptText: filed ? words : null, receiptNotSaved: filed && !saved,
+    alreadyFiled: !x.til && run.outcome === "rejected" && run.errors.some(isAlreadyFiled),
   };
+}
+
+/**
+ * Records that HMRC already have this period's return, filed some other way
+ * (on HMRC's own service, or with other software). The return then counts as
+ * filed, so it can be amended from here if it needs changing.
+ */
+export async function recordFiledElsewhere(id: string, part: number): Promise<{ ok: boolean; problem?: string }> {
+  const u = await currentUser();
+  if (!u) return { ok: false, problem: SIGNED_OUT };
+  try {
+    const s = await store();
+    const r = await ownReturn(s, u, id);
+    if (!r) return { ok: false, problem: "That return isn't in Nucta Filings." };
+    const data = normaliseReturnData(r.data as Partial<ReturnData>);
+    const parts = accountingPeriodsOf(r.periodStart, r.periodEnd);
+    const period = parts[part];
+    if (!period) return { ok: false, problem: "There's no such return for this period." };
+    const rec = data.sent?.[String(part)];
+    if (rec?.status === "accepted") return { ok: true };
+    if (rec?.status === "submitted-live") return { ok: false, problem: "This return is waiting for HMRC's answer. Ask HMRC again first." };
+    const sent = { ...(data.sent ?? {}) };
+    sent[String(part)] = {
+      outcome: "filed-elsewhere", status: "accepted", correlationId: null, irmark: null, at: new Date().toISOString(),
+      periodFrom: period.from, periodTo: period.to,
+      receiptText: `Recorded by ${u.name} as already filed with HMRC outside Nucta Filings, after HMRC said they had received a return for this period.`,
+    } satisfies SentRecord;
+    await s.db.update(s.returns).set({ data: { ...data, sent } as unknown as Record<string, unknown>, status: overallStatus(sent, parts.length), updatedAt: new Date() }).where(s.eq(s.returns.id, id));
+    revalidatePath(`/returns/${id}`);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, problem: msg(e) };
+  }
 }

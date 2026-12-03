@@ -12,7 +12,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { currentUser, emailCheckNeeded, type SignedInUser } from "./auth";
 import { store, SIGNED_OUT, problem, type Store } from "./store";
-import { mtdReady, mtdEnv, connectionFor, obligations, submitVat, money, validateFraudHeaders, redirectUri, MtdError, type Obligation, type Caller, type Liability, type Payment, type MtdEnv } from "./hmrc-mtd";
+import { mtdReady, mtdEnv, vatAllowed, connectionFor, obligations, submitVat, money, validateFraudHeaders, redirectUri, MtdError, type Obligation, type Caller, type Liability, type Payment, type MtdEnv } from "./hmrc-mtd";
 import { boxesFromRows, checkBoxes, checkClientInfo, cleanVrn, completeBoxes, periodKeyOk, returnBody, vrnCheckDigitsOk, type VatBoxes } from "./vat-rules";
 import { parseCsv } from "./trial-balance";
 
@@ -55,6 +55,8 @@ export interface VatView {
   submitted: SubmittedVat[];
   admin: boolean;
   redirectUri: string;
+  /** VAT isn't open to customers yet: HMRC's approval for real filing is awaited. */
+  comingSoon?: boolean;
 }
 
 /** Everything the company's VAT page shows. Asks HMRC for the obligations when connected. */
@@ -66,6 +68,7 @@ export async function vatView(companyId: string, client: unknown): Promise<VatVi
     const s = await store();
     const c = await ownCompany(s, u, companyId);
     if (!c) return { ok: false, problem: "That company isn't in Nucta Filings.", ...base };
+    if (!vatAllowed(u)) return { ...base, ok: true, comingSoon: true, company: { id: c.id, name: c.name, vrn: c.vrn ?? null }, admin: u.admin };
     const rows = await s.db.select().from(s.vatReturns).where(s.eq(s.vatReturns.companyId, c.id)).orderBy(s.desc(s.vatReturns.submittedAt));
     const submitted: SubmittedVat[] = rows.map((r) => ({
       id: r.id, periodKey: r.periodKey, periodStart: r.periodStart, periodEnd: r.periodEnd, boxes: r.boxes, source: r.source, sourceName: r.sourceName,
@@ -95,6 +98,7 @@ export async function vatView(companyId: string, client: unknown): Promise<VatVi
 export async function saveVrn(companyId: string, raw: string): Promise<{ ok: boolean; problem?: string; vrn?: string | null }> {
   const u = await currentUser();
   if (!u) return { ok: false, problem: SIGNED_OUT };
+  if (!vatAllowed(u)) return { ok: false, problem: "VAT returns are coming soon: Nucta Filings is waiting for HMRC's approval to file them for real." };
   const vrn = raw.trim() ? cleanVrn(raw) : null;
   if (raw.trim() && !vrn) return { ok: false, problem: "A UK VAT number is nine digits, like 123 4567 89 (GB in front is fine)." };
   if (vrn && !vrnCheckDigitsOk(vrn)) return { ok: false, problem: "That VAT number's check digits don't work out. Check it against the VAT registration certificate." };
@@ -117,6 +121,7 @@ export async function saveVrn(companyId: string, raw: string): Promise<{ ok: boo
 export async function vatFromSheet(form: FormData): Promise<{ ok: boolean; problems: string[]; boxes?: VatBoxes; found?: string[]; name?: string }> {
   const u = await currentUser();
   if (!u) return { ok: false, problems: [SIGNED_OUT] };
+  if (!vatAllowed(u)) return { ok: false, problems: ["VAT returns are coming soon: Nucta Filings is waiting for HMRC's approval to file them for real."] };
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, problems: ["Choose the spreadsheet first."] };
   if (file.size > 5_000_000) return { ok: false, problems: ["That file is too large: a VAT return sheet is usually a few kilobytes."] };
@@ -153,6 +158,7 @@ export async function submitVatReturn(i: SubmitVatInput): Promise<{ ok: boolean;
   if (!u) return { ok: false, problems: [SIGNED_OUT] };
   if (emailCheckNeeded(u)) return { ok: false, problems: [`Confirm your email address first: open the link we sent to ${u.email}.`] };
   if (!mtdReady()) return { ok: false, problems: ["VAT returns aren't set up on this site yet (HMRC_MTD_CLIENT_ID and HMRC_MTD_CLIENT_SECRET)."] };
+  if (!vatAllowed(u)) return { ok: false, problems: ["VAT returns are coming soon: Nucta Filings is waiting for HMRC's approval to file them for real."] };
   if (!periodKeyOk(i.periodKey)) return { ok: false, problems: ["Choose the VAT period from HMRC's list."] };
   if (!i.declared) return { ok: false, problems: ["Tick the declaration first."] };
   const boxes = completeBoxes(i.boxes ?? {});

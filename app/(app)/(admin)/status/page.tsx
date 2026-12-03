@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { getLiveSettings } from "@/lib/live-settings";
 import { readiness } from "@/lib/hmrc";
+import { connectionTarget, rawSql } from "@/lib/db";
+
+/** How long the server takes to reach the database and back, in ms: the floor under every signed-in page. */
+async function databaseSpeed(): Promise<{ target: string; region: string; trips: number[] } | null> {
+  try {
+    const trips: number[] = [];
+    for (let i = 0; i < 6; i++) { const t = performance.now(); await rawSql.unsafe("select 1"); trips.push(Math.round((performance.now() - t) * 10) / 10); }
+    return { target: connectionTarget(), region: process.env.VERCEL_REGION ?? "local", trips };
+  } catch { return null; }
+}
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +61,8 @@ const STAGES = [
 
 export default async function Status() {
   const checks = readiness(await getLiveSettings());
+  const speed = await databaseSpeed();
+  const typical = speed ? [...speed.trips.slice(1)].sort((a, b) => a - b)[Math.floor((speed.trips.length - 1) / 2)] : null;
   const ready = checks.filter((c) => c.ok).length;
 
   return (
@@ -78,6 +90,17 @@ export default async function Status() {
             <Link href="/settings" className="btn ghost">Credentials ({ready} of {checks.length} set)</Link>
           </div>
         </div>
+
+        {speed && typical !== null && (
+          <div className="card">
+            <div className="hd"><h3>Speed</h3><span className={`pill ${typical < 15 ? "live" : typical < 40 ? "warn" : "bad"}`}>{typical} ms to the database</span></div>
+            <div className="bd">
+              <p style={{ marginTop: 0 }}>Each signed-in page asks the database a few times, so this is paid several times per page. Under 15 ms is good: the server and the database are in the same place.
+                {typical >= 40 ? " Over 40 ms means they're far apart: move the Vercel function region (Settings → Functions) next to the database." : ""}</p>
+              <p className="note mono" style={{ marginBottom: 0 }}>Server region {speed.region} · database {speed.target} · trips {speed.trips.join(", ")} ms</p>
+            </div>
+          </div>
+        )}
 
         <div className="card">
           <div className="hd">

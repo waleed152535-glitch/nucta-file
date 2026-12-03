@@ -63,12 +63,22 @@ let done: Promise<void> | null = null;
  * Makes sure every table and column exists, once per server: the full setup
  * (each statement safe to repeat), so a new database needs no setup step and
  * an older one gains what was added since. A failure is retried next time.
+ *
+ * To keep a new server's first request quick, the setup is skipped when the
+ * database already has this exact version of it (one small query), and when
+ * it does run, all its statements go in a single round trip.
  */
 export function ensureSchema(): Promise<void> {
   done ??= (async () => {
     const { rawSql } = await import("./db");
     const { SETUP_STATEMENTS } = await import("./setup-sql");
-    for (const st of SETUP_STATEMENTS) await rawSql.unsafe(st);
+    const { createHash } = await import("crypto");
+    const version = createHash("sha256").update(SETUP_STATEMENTS.join("\n")).digest("hex").slice(0, 24);
+    const have = await rawSql.unsafe(`SELECT "value" FROM "nf_meta" WHERE "key" = 'schema'`).catch(() => [] as { value?: string }[]);
+    if ((have[0] as { value?: string } | undefined)?.value === version) return;
+    await rawSql.unsafe(SETUP_STATEMENTS.map((st) => st.trim().replace(/;$/, "")).join(";\n") + ";").simple();
+    await rawSql.unsafe(`CREATE TABLE IF NOT EXISTS "nf_meta" ("key" text PRIMARY KEY NOT NULL, "value" text NOT NULL);
+      INSERT INTO "nf_meta" ("key", "value") VALUES ('schema', '${version}') ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value";`).simple();
   })().catch((e) => { done = null; throw e; });
   return done;
 }

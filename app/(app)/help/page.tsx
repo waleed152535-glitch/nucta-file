@@ -90,6 +90,8 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         <p>On <b>Review and file</b>, sign in with the company&apos;s HMRC Government Gateway user ID and password, or your own agent sign-in if you&apos;re the company&apos;s agent. The sign-in is used once for the filing and never stored.</p>
         <p>HMRC answer within a minute. Their receipt is kept with the return, and you can email it to the client. If HMRC reject a return, nothing is filed, and the screen says why and what to change.</p>
         <p>To correct a return HMRC have accepted, press <b>Amend this return</b> at the top.</p>
+        <p>If HMRC say they <b>already have a return for this period</b> (it was filed before, on HMRC&apos;s own service or with other software), nothing is filed. Choose <b>record it as filed</b>, or <b>file an amended return</b> to replace what HMRC have.</p>
+        <p>Every time a return goes to HMRC is listed under <b>Filing history</b> on the last step, with HMRC&apos;s reference, what they said, and a copy of what was sent.</p>
       </>
     ),
   },
@@ -99,7 +101,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>On <b>Review and file</b>, under <b>File the accounts with Companies House</b>, type the company&apos;s <b>authentication code</b>: 6 letters or numbers that Companies House posted to the registered office when the company was formed. It isn&apos;t an HMRC code. If it&apos;s lost, Companies House send a new one by post.</p>
-        <p>Nucta Filings sends the same accounts HMRC get, without the profit and loss account (and for small companies the directors&apos; report), as the law allows. Companies House don&apos;t charge for accounts.</p>
+        <p>Nucta Filings sends the same accounts HMRC get, without the profit and loss account (and for small companies the directors&apos; report), as the law allows. To publish them as well, tick <b>Include the profit and loss account</b> before filing. Companies House don&apos;t charge for accounts.</p>
         <p>They answer in two stages: <b>Received</b> straight away, then <b>Accepted</b> or <b>Rejected</b> once they&apos;ve examined the accounts, usually within a day. The return shows the status, and the person who filed gets an email. A rejection shows Companies House&apos;s reason and what to do about it.</p>
         <p>The accounts can go to Companies House before the CT600 is ready. Their deadline is usually earlier: 9 months after the year end, against 12 for the CT600.</p>
       </>

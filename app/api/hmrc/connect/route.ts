@@ -6,7 +6,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { store, siteUrl } from "@/lib/store";
-import { mtdReady, startSignIn } from "@/lib/hmrc-mtd";
+import { mtdReady, startSignIn, vatAllowed } from "@/lib/hmrc-mtd";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ export async function GET(req: Request) {
   const u = await currentUser();
   if (!u) return NextResponse.redirect(`${siteUrl()}/sign-in?next=${encodeURIComponent(`/companies/${companyId}/vat`)}`, 303);
   if (!mtdReady()) return back("hmrc=not-set-up");
+  if (!vatAllowed(u)) return back("hmrc=coming-soon");
   const s = await store();
   const [c] = await s.db.select({ id: s.companies.id }).from(s.companies).where(s.and(s.eq(s.companies.id, companyId), s.eq(s.companies.accountId, u.accountId)));
   if (!c) return NextResponse.redirect(`${siteUrl()}/companies`, 303);

@@ -39,10 +39,12 @@ const nextPeriod = (lastEnd: string | undefined, c?: CompanyDetail): { from: str
   return { from, to: e.toISOString().slice(0, 10) };
 };
 
-export default function CompanyClient({ company, returns, deadlines, chReady, suggest }: {
+export default function CompanyClient({ company, returns, deadlines, chReady, suggest, vatOpen = false }: {
   company: CompanyDetail;
   returns: ReturnRow[];
   deadlines: Deadline[];
+  /** VAT returns can be used by this person (customers once HMRC approve; administrators in testing). */
+  vatOpen?: boolean;
   chReady: boolean;
   suggest?: { from: string; to: string };
 }) {
@@ -78,7 +80,7 @@ export default function CompanyClient({ company, returns, deadlines, chReady, su
           <div className="sub">Company {company.companyNo}, {company.utr ? `UTR ${company.utr}` : "no UTR yet"}{company.incorporatedOn ? `, incorporated ${day(company.incorporatedOn)}` : ""}. <Link href="/companies">All companies</Link></div>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link href={`/companies/${company.id}/vat`} className="btn ghost">VAT returns</Link>
+          {vatOpen && <Link href={`/companies/${company.id}/vat`} className="btn ghost">VAT returns</Link>}
           <button type="button" className="btn ghost" onClick={() => setEditing(!editing)}>{editing ? "Close" : "Edit details"}</button>
         </div>
       </div>

@@ -7,7 +7,7 @@ const globalForDb = globalThis as unknown as { _sql?: ReturnType<typeof postgres
 
 const sql =
   globalForDb._sql ??
-  postgres(process.env.DATABASE_URL ?? "", { prepare: false, max: 5 });
+  postgres(process.env.DATABASE_URL ?? "", { prepare: false, max: 5, onnotice: () => undefined });
 
 if (process.env.NODE_ENV !== "production") globalForDb._sql = sql;
 

@@ -46,6 +46,7 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
   const [code, setCode] = useState("");
   const [contact, setContact] = useState({ name: "", phone: "" });
   const [confirmed, setConfirmed] = useState(false);
+  const [fullAccounts, setFullAccounts] = useState(false);
   const [asking, setAsking] = useState(false);
   const [result, setResult] = useState<FileOutcome | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -66,7 +67,7 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
   const waiting = latest && ["sending", "unknown", "received", "pending", "parked"].includes(latest.status);
   const file = () => start(async () => {
     setNote(null);
-    const r = await fileWithCompaniesHouse(returnId, { authCode: code, contactName: contact.name, contactPhone: contact.phone, confirmed });
+    const r = await fileWithCompaniesHouse(returnId, { authCode: code, contactName: contact.name, contactPhone: contact.phone, confirmed, fullAccounts: fullAccounts && st?.kind !== "dormant" });
     setResult(r);
     setAsking(false);
     if (r.filing) { setCode(""); setConfirmed(false); }
@@ -103,8 +104,11 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
       {latest?.status !== "accepted" && !waiting && (
         <>
           <p className="note" style={{ margin: "10px 0 12px" }}>
-            Nucta Filings sends Companies House the {st.kind ? KIND[st.kind] : "accounts"} made up to <b>{day(st.periodTo)}</b>: the same accounts HMRC get, without the
-            profit and loss account{st.kind === "small" ? " and directors' report" : ""}, as the law allows. Companies House don&apos;t charge for filing accounts.
+            {fullAccounts && st.kind !== "dormant"
+              ? <>Nucta Filings sends Companies House the full accounts made up to <b>{day(st.periodTo)}</b>: exactly what HMRC get, profit and loss account included.</>
+              : <>Nucta Filings sends Companies House the {st.kind ? KIND[st.kind] : "accounts"} made up to <b>{day(st.periodTo)}</b>: the same accounts HMRC get, without the
+                profit and loss account{st.kind === "small" ? " and directors' report" : ""}, as the law allows.</>}
+            {" "}Companies House don&apos;t charge for filing accounts.
             {!hmrcReady && <> The CT600 isn&apos;t ready for HMRC yet, and doesn&apos;t need to be: the accounts can go to Companies House first, and the CT600 later.</>}
           </p>
           {st.problems.length > 0 && (
@@ -132,6 +136,13 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
                   <input inputMode="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} />
                 </div>
               </div>
+              {st.kind !== "dormant" && (
+                <label className="check" style={{ cursor: "pointer", marginTop: 4 }}>
+                  <input type="checkbox" checked={fullAccounts} onChange={(e) => setFullAccounts(e.target.checked)} style={{ marginTop: 3 }} />
+                  <span>Include the profit and loss account{st.kind === "small" ? " and directors' report" : ""}.
+                    <span className="note"> Most small companies leave it out, so their turnover and profit aren&apos;t public. Tick this only if the company wants to publish them.</span></span>
+                </label>
+              )}
               <label className="check" style={{ cursor: "pointer", marginTop: 4 }}>
                 <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} style={{ marginTop: 3 }} />
                 <span>{st.director || "The director"} approved these accounts on {day(st.approvedOn)}, and I&apos;m authorised to deliver them to Companies House for the company.</span>

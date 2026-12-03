@@ -167,7 +167,11 @@ async function usedNumbers(s: Store): Promise<Set<string>> {
   return new Set([...a, ...b].map((r) => (r.n ?? "").toUpperCase()).filter(Boolean));
 }
 
-export interface FileInput { authCode: string; contactName: string; contactPhone: string; confirmed: boolean }
+export interface FileInput {
+  authCode: string; contactName: string; contactPhone: string; confirmed: boolean;
+  /** Deliver the full accounts, profit and loss account included, instead of the filleted copy the law allows. */
+  fullAccounts?: boolean;
+}
 
 export interface FileOutcome {
   ok: boolean;
@@ -196,8 +200,10 @@ export async function sendAccounts(s: Store, u: SignedInUser, a: {
   if (problems.length || formProblems.length) return fail("The accounts can't be filed yet.", [...problems, ...formProblems]);
 
   const { companiesHouseCopy } = await import("./accounts/ch-form");
-  const ixbrl = ixbrlForCompaniesHouse(companiesHouseCopy(a.accountsHtml));
-  const hash = accountsHash(ixbrl);
+  // The hash is of the filleted copy either way, so "changed since filing" compares like with like.
+  const hash = accountsHash(ixbrlForCompaniesHouse(companiesHouseCopy(a.accountsHtml)));
+  const full = Boolean(f.fullAccounts) && a.kind !== "dormant";
+  const ixbrl = ixbrlForCompaniesHouse(full ? a.accountsHtml : companiesHouseCopy(a.accountsHtml));
 
   // Reserve a number that has never been used.
   const used = await usedNumbers(s);

@@ -14,7 +14,7 @@
  */
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { fileReturnLive, checkLiveFiling, type ReturnPreview, type LiveResult, type SendResult } from "@/lib/return-actions";
+import { fileReturnLive, checkLiveFiling, recordFiledElsewhere, startAmendment, type ReturnPreview, type LiveResult, type SendResult } from "@/lib/return-actions";
 import { getFilingPicture, recordPayment, removePayment, emailReceipt } from "@/lib/live-actions";
 import { payFilingFee } from "@/lib/billing-actions";
 import type { FilingPicture } from "@/lib/filing-checks";
@@ -54,6 +54,7 @@ export default function LiveFiling({ returnId, preview, refreshKey, onFiled, onT
   const [approved, setApproved] = useState(false);
   const [declared, setDeclared] = useState(false);
   const [results, setResults] = useState<Record<string, LiveResult>>({});
+  const [note, setNote] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -268,6 +269,26 @@ export default function LiveFiling({ returnId, preview, refreshKey, onFiled, onT
                         </div>
                       )}
                       {fileR && <Result r={fileR} />}
+                      {fileR?.alreadyFiled && !filed && (
+                        <div className="banner info" style={{ marginTop: 8 }}><span>!</span><span>
+                          <b>HMRC already have a return for this period.</b> Don&apos;t send it again as a new return. Choose what happened:
+                          <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                            <button type="button" className="btn sm" disabled={pending} onClick={() => start(async () => {
+                              const r = await recordFiledElsewhere(returnId, x.n);
+                              if (!r.ok) { setNote(r.problem ?? "Couldn't record it."); return; }
+                              await load(); router.refresh(); onFiled();
+                            })}>It was filed elsewhere: record it as filed</button>
+                            <button type="button" className="btn ghost sm" disabled={pending} onClick={() => start(async () => {
+                              const rec = await recordFiledElsewhere(returnId, x.n);
+                              if (!rec.ok) { setNote(rec.problem ?? "Couldn't record it."); return; }
+                              const a = await startAmendment(returnId);
+                              if (!a.ok || !a.id) { setNote(a.problems.join(" ") || "Couldn't start the amendment."); return; }
+                              router.push(`/returns/${a.id}`);
+                            })}>Replace what HMRC have: file an amended return</button>
+                          </div>
+                          {note && <div className="note" style={{ marginTop: 6 }}>{note}</div>}
+                        </span></div>
+                      )}
                     </div>
                   )}
 

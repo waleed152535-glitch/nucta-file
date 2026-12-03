@@ -10,6 +10,7 @@ const NOTICES: Record<string, { tone: "good" | "bad" | "info"; text: string }> =
   "wrong-person": { tone: "bad", text: "That HMRC sign-in was started by someone else. Start it again from this page." },
   expired: { tone: "bad", text: "The HMRC sign-in took too long. Start it again." },
   "not-set-up": { tone: "bad", text: "VAT returns aren't set up on this site yet." },
+  "coming-soon": { tone: "info", text: "VAT returns are coming soon: Nucta Filings is waiting for HMRC's approval to file them for real." },
   "agent-for-practices": { tone: "info", text: "Agent services accounts are for practices. Connect with the business's own HMRC sign-in." },
 };
 

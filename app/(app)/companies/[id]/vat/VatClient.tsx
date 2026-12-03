@@ -52,6 +52,20 @@ export default function VatClient({ companyId, notice }: { companyId: string; no
       </>
     );
   }
+  if (v.comingSoon) {
+    return (
+      <>
+        <div className="topbar"><div><h2>VAT returns</h2><div className="sub">{v.company.name}. <Link href={`/companies/${v.company.id}`}>Back to the company</Link></div></div></div>
+        <div className="content">
+          <div className="card"><div className="bd">
+            <h3 style={{ marginTop: 0 }}>VAT returns are coming soon</h3>
+            <p>Nucta Filings&apos; VAT returns are built for Making Tax Digital and have passed HMRC&apos;s tests. HMRC are now checking the software before it can file real VAT returns. When they approve it, this page will let you connect the business to HMRC, see its VAT periods and file its returns.</p>
+            <p className="note" style={{ marginBottom: 0 }}>Until then, file VAT returns as you do now. Company Tax Returns and Companies House accounts work as usual.</p>
+          </div></div>
+        </div>
+      </>
+    );
+  }
   const c = v.company;
   const open = v.obligations.filter((o) => o.status === "O");
   const fulfilled = v.obligations.filter((o) => o.status === "F");

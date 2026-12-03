@@ -51,8 +51,8 @@ export default async function Accountants() {
           </ol>
           <p className="small" style={{ marginTop: 32 }}>
             {charging
-              ? <>Practices pay {gbp(PRICES.practice.perReturn)} per return filed ({gbp(PRICES.practice.dormant)} for a dormant company){yearly}. </>
-              : <>Free while we launch. Later, practices will pay {gbp(PRICES.practice.perReturn)} per return filed ({gbp(PRICES.practice.dormant)} for a dormant company){yearly} — and we&apos;ll tell you before any charge starts. </>}
+              ? <>Practices pay {gbp(PRICES.practice.perReturn)} per company per year, CT600 and accounts together ({gbp(PRICES.practice.dormant)} for a dormant company){yearly}. </>
+              : <>Free while we launch. Later, practices will pay {gbp(PRICES.practice.perReturn)} per company per year, CT600 and accounts together ({gbp(PRICES.practice.dormant)} for a dormant company){yearly} — and we&apos;ll tell you before any charge starts. </>}
             <Link href="/pricing">Pricing</Link>
           </p>
         </div>

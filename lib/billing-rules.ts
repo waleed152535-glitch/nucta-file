@@ -83,6 +83,8 @@ export interface FeeEmail {
   receiptUrl: string | null;
   returnUrl: string | null;
   testMode: boolean;
+  /** A Companies House filing fee rather than HMRC's. */
+  companiesHouse?: boolean;
 }
 
 /** The payment confirmation Nucta Filings sends once Stripe confirm the payment. */
@@ -100,9 +102,11 @@ export function feeEmail(e: FeeEmail): { subject: string; text: string } {
     `Reference: ${feeReference(e.paymentId)}`,
     ...(e.receiptUrl ? [`Card receipt: ${e.receiptUrl}`] : []),
     "",
-    "The fee covers filing this return with HMRC, sending it again if HMRC find something to fix, and amending it later.",
+    "The fee covers this year's filings for the company: the CT600 to HMRC and the accounts to Companies House, sending either again if they find something to fix, and amending the CT600 later.",
     "",
-    e.returnUrl ? `Next, file the return with HMRC:\n${e.returnUrl}` : "Next, open the return in Nucta Filings and file it with HMRC.",
+    e.companiesHouse
+      ? (e.returnUrl ? `Next, file the accounts with Companies House:\n${e.returnUrl}` : "Next, file the accounts with Companies House from Nucta Filings.")
+      : (e.returnUrl ? `Next, file the return with HMRC:\n${e.returnUrl}` : "Next, open the return in Nucta Filings and file it with HMRC."),
     "",
     `Questions about this payment: ${SITE.email}`,
     "",

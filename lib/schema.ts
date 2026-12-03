@@ -290,8 +290,10 @@ export const payments = pgTable("nf_payments", {
   accountId: text("account_id").notNull(),
   /** The return a filing fee is for; empty for a membership. */
   returnId: text("return_id"),
-  /** filing | membership */
+  /** filing (HMRC) | ch-accounts (Companies House) | membership */
   kind: text("kind").notNull().default("filing"),
+  /** A Companies House fee paid for several dormant companies at once: every return it covers. */
+  returnIds: jsonb("return_ids").$type<string[]>(),
   userId: text("user_id").notNull(),
   stripeSessionId: text("stripe_session_id").notNull(),
   paymentIntent: text("payment_intent"),

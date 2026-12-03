@@ -11,7 +11,7 @@
  * the return is opened, and an email goes to whoever filed when they decide.
  */
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { chFilingState, checkChFiling, fileWithCompaniesHouse, type ChFilingState } from "@/lib/ch-filing-actions";
+import { chFilingState, checkChFiling, checkChFee, fileWithCompaniesHouse, payChFee, type ChFilingState } from "@/lib/ch-filing-actions";
 import type { ChFilingView, FileOutcome } from "@/lib/ch-filing";
 
 const day = (iso: string) => new Date(iso + (iso.length === 10 ? "T12:00:00Z" : "")).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -53,6 +53,15 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
   const [pending, start] = useTransition();
 
   const load = useCallback(() => start(async () => {
+    // Back from Stripe's page: ask Stripe whether the fee was paid, then tidy the address bar.
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("chfee")) {
+      const sid = q.get("session_id");
+      if (sid) setNote((await checkChFee(returnId, sid)).words);
+      else if (q.get("chfee") === "cancelled") setNote("Payment cancelled. Nothing was charged.");
+      window.history.replaceState(null, "", window.location.pathname);
+      document.getElementById("file-companies-house")?.scrollIntoView({ block: "start" });
+    }
     const s = await chFilingState(returnId);
     setSt(s);
     setContact((c) => (c.name || c.phone ? c : s.contact));
@@ -73,6 +82,14 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
     if (r.filing) { setCode(""); setConfirmed(false); }
     setSt(await chFilingState(returnId));
   });
+  const pay = () => start(async () => {
+    setNote(null);
+    const r = await payChFee(returnId);
+    if (r.url) { window.location.href = r.url; return; }
+    setNote(r.problem ?? "Couldn't open the payment page.");
+    if (r.alreadyPaid) setSt(await chFilingState(returnId));
+  });
+  const feeDue = st.fee?.status === "due";
   const check = () => start(async () => {
     const r = await checkChFiling(returnId);
     setNote(r.problem ?? null);
@@ -108,7 +125,7 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
               ? <>Nucta Filings sends Companies House the full accounts made up to <b>{day(st.periodTo)}</b>: exactly what HMRC get, profit and loss account included.</>
               : <>Nucta Filings sends Companies House the {st.kind ? KIND[st.kind] : "accounts"} made up to <b>{day(st.periodTo)}</b>: the same accounts HMRC get, without the
                 profit and loss account{st.kind === "small" ? " and directors' report" : ""}, as the law allows.</>}
-            {" "}Companies House don&apos;t charge for filing accounts.
+            {" "}Companies House themselves don&apos;t charge for accounts.
             {!hmrcReady && <> The CT600 isn&apos;t ready for HMRC yet, and doesn&apos;t need to be: the accounts can go to Companies House first, and the CT600 later.</>}
           </p>
           {st.problems.length > 0 && (
@@ -119,7 +136,18 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
             <div className="banner info" style={{ marginBottom: 10 }}><span>!</span><span><b>Check first:</b>
               <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{st.warnings.map((p, i) => <li key={i}>{p}</li>)}</ul></span></div>
           )}
-          {st.problems.length === 0 && (
+          {st.problems.length === 0 && st.fee && (st.fee.status === "due" || st.fee.status === "paid" || st.fee.status === "membership") && (
+            <div className={`banner ${feeDue ? "info" : "good"}`} style={{ marginBottom: 10 }}>
+              <span>{feeDue ? "£" : "✓"}</span>
+              <span style={{ flex: 1 }}>
+                {feeDue ? <><b>This year&apos;s fee: £{st.fee.amount}.</b> Paid once by card on Stripe&apos;s secure page, before the authentication code is typed. It covers these accounts and the CT600 to HMRC for the same year, and filing either again if they&apos;re rejected.{st.fee.testMode ? " Test mode: use card 4242 4242 4242 4242." : ""}</>
+                  : st.fee.status === "paid" ? <>This year&apos;s fee is paid (CT600 and accounts){st.fee.paidAt ? ` on ${day(st.fee.paidAt.slice(0, 10))}` : ""}{st.fee.reference ? ` · reference ${st.fee.reference}` : ""}.{" "}{st.fee.receiptUrl && <a href={st.fee.receiptUrl} target="_blank" rel="noreferrer">Card receipt</a>}</>
+                  : <>{st.fee.words}</>}
+                {feeDue && <div style={{ marginTop: 8 }}><button type="button" className="btn sm" onClick={pay} disabled={pending}>{pending ? "Opening…" : `Pay £${st.fee.amount} by card`}</button></div>}
+              </span>
+            </div>
+          )}
+          {st.problems.length === 0 && !feeDue && (
             <>
               <div className="kv"><span className="k">Company</span><span className="v">{st.company.name} · {st.company.companyNo}</span></div>
               <div className="kv"><span className="k">Approved by</span><span className="v">{st.director} on {day(st.approvedOn)}</span></div>

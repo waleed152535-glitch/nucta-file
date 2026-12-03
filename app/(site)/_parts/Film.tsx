@@ -243,8 +243,8 @@ export default function Film({ charging = false }: { charging?: boolean }) {
               <h1>Every figure in the right box.</h1>
               <p className="price-line">
                 {charging
-                  ? <><b>{gbp(PRICES.company.perReturn)} a return,</b> or {gbp(PRICES.company.dormant)} for a dormant company. No subscription.</>
-                  : <><b>Free while we launch,</b> then {gbp(PRICES.company.perReturn)} a return, or {gbp(PRICES.company.dormant)} for a dormant company. No subscription.</>}
+                  ? <><b>{gbp(PRICES.company.perReturn)} a year</b> for the CT600 and accounts, or {gbp(PRICES.company.dormant)} for a dormant company. No subscription.</>
+                  : <><b>Free while we launch,</b> then {gbp(PRICES.company.perReturn)} a year for the CT600 and accounts, or {gbp(PRICES.company.dormant)} for a dormant company. No subscription.</>}
               </p>
               <p className="lede">Nucta Filings prepares a small company&apos;s accounts, works out its Corporation Tax and files the CT600 with HMRC, with the accounts and computation attached in iXBRL.</p>
               <CompanySearch id="hero-q" />

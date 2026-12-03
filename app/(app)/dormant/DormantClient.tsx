@@ -12,7 +12,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { dormantCandidates, fileDormant, type DormantCandidate } from "@/lib/dormant-actions";
+import { checkDormantPayment, dormantCandidates, fileDormant, payDormantFees, type DormantCandidate } from "@/lib/dormant-actions";
 import { dormantRowProblems } from "@/lib/dormant";
 
 const day = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -29,14 +29,26 @@ export default function DormantClient({ userName, today }: { userName: string; t
   const [results, setResults] = useState<Record<string, Result>>({});
   const [running, setRunning] = useState<string | null>(null);
   const [onlyDue, setOnlyDue] = useState(true);
+  const [payNote, setPayNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     void (async () => {
+      // Back from Stripe's page: ask Stripe whether the fee was paid, then tidy the address bar.
+      const q = new URLSearchParams(window.location.search);
+      const back = Boolean(q.get("session_id"));
+      if (q.get("fee")) {
+        const sid = q.get("session_id");
+        if (sid) { const p = await checkDormantPayment(sid); setPayNote({ ok: p.ok, text: p.words }); }
+        else if (q.get("fee") === "cancelled") setPayNote({ ok: false, text: "Payment cancelled. Nothing was charged." });
+        window.history.replaceState(null, "", window.location.pathname);
+      }
       const r = await dormantCandidates();
       setMeta({ live: r.live, chReady: r.chReady, error: r.error });
       setList(r.companies);
       setRows(Object.fromEntries(r.companies.map((c) => [c.companyId, {
-        pick: false, start: c.period?.start ?? "", end: c.period?.end ?? "",
+        // Back from paying: the companies just paid for, still to file, stay ticked.
+        pick: back && !c.blocked && /fee is paid/.test(c.fee.words), start: c.period?.start ?? "", end: c.period?.end ?? "",
         capital: c.shareCapital != null ? String(c.shareCapital) : "", paid: c.paid ?? false, everTraded: c.everTraded,
         director: c.directors.length === 1 ? c.directors[0] : "", code: "", first: c.first,
       }])));
@@ -52,7 +64,21 @@ export default function DormantClient({ userName, today }: { userName: string; t
     if (!/^[A-Z0-9]{6}$/.test(r.code)) p.push("Enter the company's 6-character authentication code.");
     return p;
   };
-  const ready = picked.length > 0 && picked.every((c) => rowProblems(c).length === 0) && confirmed && contact.name.trim() && contact.phone.trim();
+  const unpaid = picked.filter((c) => c.fee.due);
+  const toPay = unpaid.reduce((a, c) => a + c.fee.amount, 0);
+  const ready = picked.length > 0 && unpaid.length === 0 && picked.every((c) => rowProblems(c).length === 0) && confirmed && contact.name.trim() && contact.phone.trim();
+  const rowFor = (c: DormantCandidate) => {
+    const r = rows[c.companyId];
+    return { companyId: c.companyId, periodStart: r.start, periodEnd: r.end, shareCapital: Number(r.capital), paid: r.paid, everTraded: r.everTraded, director: r.director, first: r.first };
+  };
+  const payAll = async () => {
+    setPaying(true); setPayNote(null);
+    const r = await payDormantFees(unpaid.map(rowFor), approvedOn);
+    if (r.url) { window.location.href = r.url; return; }
+    setPaying(false);
+    if (r.nothingDue) { setPayNote({ ok: true, text: "Nothing to pay for these companies." }); const fresh = await dormantCandidates(); setList(fresh.companies); return; }
+    setPayNote({ ok: false, text: [r.problem ?? "Couldn't open the payment page.", ...(r.problems ?? []).map((x) => `${(list ?? []).find((c) => c.companyId === x.companyId)?.name ?? "A company"}: ${x.text}`)].join(" ") });
+  };
 
   const fileAll = async () => {
     for (const c of picked) {
@@ -108,6 +134,8 @@ export default function DormantClient({ userName, today }: { userName: string; t
                             <b>{c.name}</b><div className="note mono">{c.companyNo ?? "no number"}</div>
                             {c.due && <div className={`note ${c.overdue ? "late" : ""}`}>Due {day(c.due)}{c.overdue ? " · overdue" : ""}</div>}
                             {c.lastType && <div className="note">Last filed: {c.lastType.replace(/-/g, " ")}{c.lastMadeUpTo ? `, to ${day(c.lastMadeUpTo)}` : ""}</div>}
+                            {!c.blocked && c.fee.due && <div className="note">£{c.fee.amount} for the year</div>}
+                            {!c.blocked && !c.fee.due && /fee is paid/.test(c.fee.words) && <div className="note good-text">Fee paid</div>}
                             {c.blocked && <div className="note">{c.blocked}{c.filed ? <> · <Link href={`/returns/${c.filed.returnId}?step=file`}>open</Link></> : null}</div>}
                           </td>
                           <td>
@@ -159,6 +187,18 @@ export default function DormantClient({ userName, today }: { userName: string; t
                 <div className="field"><label>Contact name<span className="hint">shown to Companies House</span></label><input value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} /></div>
                 <div className="field"><label>Contact phone</label><input inputMode="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></div>
               </div>
+              {payNote && <div className={`banner ${payNote.ok ? "good" : "bad"}`} style={{ marginBottom: 10 }}><span>{payNote.ok ? "✓" : "!"}</span><span>{payNote.text}</span></div>}
+              {unpaid.length > 0 && (
+                <div className="banner info" style={{ marginBottom: 10 }}><span>£</span><span style={{ flex: 1 }}>
+                  <b>First, pay £{toPay} for {unpaid.length} compan{unpaid.length === 1 ? "y" : "ies"}</b> (£{unpaid[0].fee.amount} each, covering the year&apos;s accounts and any CT600) on Stripe&apos;s secure page.
+                  Fill in each company&apos;s period, share capital and director first; type the authentication codes after paying, as they aren&apos;t kept.
+                  <div style={{ marginTop: 8 }}>
+                    <button type="button" className="btn sm" disabled={paying || running !== null || !unpaid.every((c) => rowProblems(c).filter((p) => !/authentication code/.test(p)).length === 0)} onClick={() => void payAll()}>
+                      {paying ? "Opening…" : `Pay £${toPay} by card`}
+                    </button>
+                  </div>
+                </span></div>
+              )}
               <label className="check" style={{ cursor: "pointer" }}>
                 <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} style={{ marginTop: 3 }} />
                 <span>Each company was dormant for the whole period, its director named above approved these dormant accounts on that date, and I&apos;m authorised to deliver them to Companies House.</span>

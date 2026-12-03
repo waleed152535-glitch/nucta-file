@@ -116,7 +116,7 @@ export function purchaseWindow(list: MembershipLike[], today: string): { canBuy:
 /** What the filing panel says about a membership that covers a return. */
 export function coverWords(m: MembershipLike, alreadyCounted: boolean): string {
   const used = alreadyCounted ? m.used : m.used + 1;
-  return `Covered by your ${m.planName} membership: this return ${alreadyCounted ? "is" : "will be"} ${used} of ${m.returnsIncluded}, to ${long(m.endsOn)}.`;
+  return `Covered by your ${m.planName} membership: this company-year ${alreadyCounted ? "is" : "will be"} ${used} of ${m.returnsIncluded}, to ${long(m.endsOn)}.`;
 }
 
 export const perReturn = (p: Plan) => p.price / p.returns;
@@ -126,7 +126,7 @@ export function long(iso: string): string {
 }
 
 export const membershipDescription = (planName: string, returns: number, startsOn: string) =>
-  `Nucta Filings membership: ${planName}, ${returns.toLocaleString("en-GB")} returns, ${long(startsOn)} to ${long(membershipEnds(startsOn))}`;
+  `Nucta Filings membership: ${planName}, ${returns.toLocaleString("en-GB")} places, ${long(startsOn)} to ${long(membershipEnds(startsOn))}`;
 
 export interface MembershipEmail {
   name: string;
@@ -150,7 +150,7 @@ export function membershipEmail(e: MembershipEmail): { subject: string; text: st
     "",
     e.testMode ? "This was a test payment: no money was taken." : "Thank you — your membership is paid.",
     "",
-    `Plan: ${e.planName}, up to ${e.returns.toLocaleString("en-GB")} returns`,
+    `Plan: ${e.planName}, up to ${e.returns.toLocaleString("en-GB")} places`,
     `Runs: ${long(e.startsOn)} to ${long(membershipEnds(e.startsOn))}`,
     `Amount: ${pounds(e.amountPence)}`,
     `Paid on: ${on}`,
@@ -166,5 +166,5 @@ export function membershipEmail(e: MembershipEmail): { subject: string; text: st
     SITE.product,
     seller,
   ];
-  return { subject: `${e.testMode ? "[Test] " : ""}Membership paid: ${e.planName}, ${e.returns} returns`, text: lines.join("\n") };
+  return { subject: `${e.testMode ? "[Test] " : ""}Membership paid: ${e.planName}, ${e.returns} places`, text: lines.join("\n") };
 }

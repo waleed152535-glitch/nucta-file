@@ -150,7 +150,7 @@ export default function LiveFiling({ returnId, preview, refreshKey, onFiled, onT
             )}
             {showFee && fee && (
               <div className={stage(feeOk, true)} id="fee" style={{ marginTop: 10 }}>
-                <h5><span className="n">{feeOk ? "✓" : 1}</span>{feeOk ? "Filing fee paid" : "Pay the filing fee"}</h5>
+                <h5><span className="n">{feeOk ? "✓" : 1}</span>{feeOk ? "This year's fee paid" : "Pay this year's fee"}</h5>
                 {feeOk ? (
                   <p className="note" style={{ marginTop: 0 }}>
                     ✓ {gbp(fee.amount)} paid{fee.paidAt ? ` on ${day(fee.paidAt)}` : ""}{fee.reference ? ` · reference ${fee.reference}` : ""}{fee.testMode ? " · test payment" : ""}.{" "}
@@ -161,7 +161,7 @@ export default function LiveFiling({ returnId, preview, refreshKey, onFiled, onT
                     <span className="amt">{gbp(fee.amount)}</span>
                     <button type="button" className="btn" disabled={pending || paying || pic.emailCheckNeeded} onClick={pay}>{paying ? "Opening the payment page…" : "Pay by card"}</button>
                     <span className="note" style={{ flex: "1 1 260px" }}>
-                      {pic.emailCheckNeeded ? "Confirm your email address first — the payment confirmation goes there." : <>On Stripe&apos;s secure page; Nucta Filings never sees the card. The fee covers filing this return, sending it again if HMRC find something to fix, and amending it later.{fee.testMode ? " Test mode: use card 4242 4242 4242 4242." : ""}</>}
+                      {pic.emailCheckNeeded ? "Confirm your email address first — the payment confirmation goes there." : <>On Stripe&apos;s secure page; Nucta Filings never sees the card. One fee covers this year: the CT600 to HMRC and the accounts to Companies House, sending either again if something needs fixing, and amending the CT600 later.{fee.testMode ? " Test mode: use card 4242 4242 4242 4242." : ""}</>}
                     </span>
                     {/membership/.test(fee.words) && <span className="note" style={{ flexBasis: "100%" }}>{fee.words}</span>}
                   </div>
@@ -244,7 +244,7 @@ export default function LiveFiling({ returnId, preview, refreshKey, onFiled, onT
               const waiting = x.filed?.status === "submitted-live" && !fileR?.filed;
               const canFileReal = pic.mode === "on" && canSend && feeOk && (!pic.requireTest || testedNow) && (!pic.requireTil || tilPassed) && !blockingCheck;
               const label = many ? ` return ${x.n + 1} (to ${day(x.periodTo)})` : "";
-              const why = pic.emailCheckNeeded ? "Confirm your email address first (the bar at the top of the page)." : !feeOk ? "Pay the filing fee first (above)." : !s1 ? "Approve and declare first." : !s2 ? "Sign in to HMRC above." : locked ? "Wait until the sign-in pause ends." : pic.requireTest && !testedNow ? "Your administrator requires HMRC's test service first (below)." : pic.requireTil && !tilPassed ? "Your administrator requires the Test in Live check first (below)." : blockingCheck ? "Fix the items marked ✕ above." : "";
+              const why = pic.emailCheckNeeded ? "Confirm your email address first (the bar at the top of the page)." : !feeOk ? "Pay this year's fee first (above)." : !s1 ? "Approve and declare first." : !s2 ? "Sign in to HMRC above." : locked ? "Wait until the sign-in pause ends." : pic.requireTest && !testedNow ? "Your administrator requires HMRC's test service first (below)." : pic.requireTil && !tilPassed ? "Your administrator requires the Test in Live check first (below)." : blockingCheck ? "Fix the items marked ✕ above." : "";
               const tr = testResults[x.n];
               return (
                 <div key={x.n}>

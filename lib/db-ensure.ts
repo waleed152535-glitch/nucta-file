@@ -55,6 +55,8 @@ export const LATER_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS "nf_ch_filings" ("id" text PRIMARY KEY NOT NULL, "account_id" text NOT NULL, "return_id" text NOT NULL, "company_id" text NOT NULL, "company_no" text NOT NULL, "company_name" text NOT NULL, "period_to" text NOT NULL, "submission_number" text NOT NULL, "env" text DEFAULT 'live' NOT NULL, "kind" text NOT NULL, "status" text NOT NULL, "reasons" jsonb DEFAULT '[]'::jsonb NOT NULL, "examiner_note" text, "received_at" text, "accounts_hash" text NOT NULL, "contact_name" text NOT NULL, "contact_phone" text NOT NULL, "filed_by" text NOT NULL, "filed_by_name" text NOT NULL, "filed_by_email" text, "envelope" text, "reply" text, "last_checked_at" timestamp with time zone, "decided_at" timestamp with time zone, "notified_at" timestamp with time zone, "created_at" timestamp with time zone DEFAULT now() NOT NULL)`,
   'CREATE INDEX IF NOT EXISTS "ch_filings_return_idx" ON "nf_ch_filings" USING btree ("return_id")',
   'CREATE UNIQUE INDEX IF NOT EXISTS "ch_filings_number_unique" ON "nf_ch_filings" ("submission_number")',
+  // Companies House filings are charged separately from HMRC's, one company or many at once (build 60).
+  'ALTER TABLE "nf_payments" ADD COLUMN IF NOT EXISTS "return_ids" jsonb',
 ];
 
 let done: Promise<void> | null = null;

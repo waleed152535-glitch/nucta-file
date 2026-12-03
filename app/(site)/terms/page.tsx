@@ -28,7 +28,9 @@ export default function Terms() {
         <p>We&apos;ll take reasonable care that {SITE.product} works out returns correctly and keeps your information secure. Nucta Filings isn&apos;t a substitute for professional advice: if a company&apos;s position isn&apos;t straightforward, ask an accountant.</p>
 
         <h2>Fees</h2>
-        <p>Using {SITE.product} is free while we launch. When charging starts, the prices on our pricing page apply to each return filed, and we&apos;ll tell you before anything is charged.</p>
+        <p>Using {SITE.product} is free while we launch. When charging starts, the prices on our pricing page apply to each company for each year: one fee covers filing its Company Tax Return (CT600) with HMRC and its accounts with Companies House for that year. We&apos;ll tell you before anything is charged.</p>
+        <p>Fees are paid by card, through Stripe, before the first filing for that year is sent. {SITE.company} isn&apos;t registered for VAT, so no VAT is charged. A fee covers sending either filing again if HMRC or Companies House reject it, and amending the CT600 later.</p>
+        <p><b>Fees aren&apos;t refundable.</b> Paying asks us to provide the service straight away, so the 14-day right to cancel doesn&apos;t apply once you&apos;ve paid. This doesn&apos;t affect your legal rights if the service is faulty. Questions about a payment: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
 
         <h2>Liability</h2>
         <p>Nothing in these terms limits liability that can&apos;t be limited by law. Otherwise, our total liability to you for a return is limited to the fee paid for it, and we aren&apos;t liable for penalties or interest that arise from figures entered incorrectly, from a return not approved by the company, or from a return filed late.</p>

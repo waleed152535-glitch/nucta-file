@@ -11,6 +11,8 @@ import { chLiveReady, chPresenter } from "./companies-house";
 import { accountsHash, accountsKindOf, chFilingChecks, checkOne, sendAccounts, viewOf, waiting, type ChAccountsKind, type ChFilingStatus, type ChFilingView, type FileInput, type FileOutcome } from "./ch-filing";
 import { normaliseReturnData, type ReturnData } from "./return-model";
 import type { ChProfile } from "./ch-api";
+import { chFeeState, chMembershipKey, startCheckout, syncCheckoutSession, useMembership, type FeeState } from "./billing";
+import { currentUser, emailCheckNeeded } from "./auth";
 
 export interface ChFilingState {
   ok: boolean;
@@ -28,6 +30,8 @@ export interface ChFilingState {
   canFile: boolean;
   /** Last contact details used in this account, to fill the form. */
   contact: { name: string; phone: string };
+  /** The Companies House filing fee: due, paid, or not charged. */
+  fee: FeeState | null;
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -35,7 +39,7 @@ const AUTO_CHECK_MS = 10 * 60_000;
 
 /** Everything the return's Companies House panel shows. Checks on anything still waiting, at most every ten minutes. */
 export async function chFilingState(returnId: string): Promise<ChFilingState> {
-  const blank: ChFilingState = { ok: false, available: chLiveReady(), company: { name: "", companyNo: null }, periodTo: "", kind: null, director: "", approvedOn: "", problems: [], warnings: [], filings: [], canFile: false, contact: { name: "", phone: "" } };
+  const blank: ChFilingState = { ok: false, available: chLiveReady(), company: { name: "", companyNo: null }, periodTo: "", kind: null, director: "", approvedOn: "", problems: [], warnings: [], filings: [], canFile: false, contact: { name: "", phone: "" }, fee: null };
   const u = await signedIn();
   if (!u) return { ...blank, error: SIGNED_OUT };
   try {
@@ -82,6 +86,7 @@ export async function chFilingState(returnId: string): Promise<ChFilingState> {
       problems, warnings, filings: rows.map((x) => viewOf(x, hash)),
       canFile: Boolean(presenter) && problems.length === 0,
       contact: { name: last?.name ?? u.name, phone: last?.phone ?? "" },
+      fee: await chFeeState(s, u, returnId),
     };
   } catch (e) {
     return { ...blank, error: problem(e) };
@@ -102,6 +107,12 @@ export async function fileWithCompaniesHouse(returnId: string, f: FileInput): Pr
     const docs = await accountsForCompaniesHouse(returnId);
     if (!docs.accountsHtml) return { ok: false, headline: "The accounts aren't ready yet.", detail: docs.problems.length ? docs.problems : ["Finish the figures so the accounts can be built."], filing: null };
     if (!c.companyNo) return { ok: false, headline: "The company has no company number in Nucta Filings.", detail: ["Add it in the company's details."], filing: null };
+
+    const fee = await chFeeState(s, u, returnId);
+    if (fee.status === "due") return { ok: false, headline: `Pay the £${fee.amount} Companies House filing fee first.`, detail: [fee.words], filing: null };
+    if (fee.status === "membership" && fee.membershipId && !(await useMembership(s, fee.membershipId, chMembershipKey(returnId)))) {
+      return { ok: false, headline: "Your membership's filings have just been used up.", detail: ["Reload the page to see the fee, or buy another membership from Your account."], filing: null };
+    }
 
     // The register as it is now, where Nucta Filings can read it; otherwise what was read last.
     let profile = (c.chProfile as ChProfile | null) ?? null;
@@ -145,5 +156,44 @@ export async function checkChFiling(returnId: string): Promise<{ ok: boolean; pr
     return { ok: true };
   } catch (e) {
     return { ok: false, problem: problem(e) };
+  }
+}
+
+/** Opens Stripe's page to pay the Companies House filing fee for this return's accounts. */
+export async function payChFee(returnId: string): Promise<{ ok: boolean; url?: string; problem?: string; alreadyPaid?: boolean }> {
+  const u = await currentUser();
+  if (!u) return { ok: false, problem: SIGNED_OUT };
+  if (emailCheckNeeded(u)) return { ok: false, problem: `Confirm your email address first: open the link we sent to ${u.email}. The payment confirmation goes there.` };
+  try {
+    const s = await store();
+    const r = await ownedReturn(s, u, returnId);
+    if (!r) return { ok: false, problem: "That return isn't in Nucta Filings." };
+    const fee = await chFeeState(s, u, returnId);
+    if (fee.status === "paid") return { ok: false, alreadyPaid: true, problem: "The Companies House fee is already paid." };
+    if (fee.status !== "due") return { ok: false, problem: fee.words };
+    const [c] = await s.db.select({ name: s.companies.name }).from(s.companies).where(s.eq(s.companies.id, r.companyId));
+    return await startCheckout(u, { id: r.id, companyName: c?.name ?? "Company", periodStart: r.periodStart, periodEnd: r.periodEnd }, fee.amount, "ch");
+  } catch (e) {
+    return { ok: false, problem: `The payment page couldn't be opened. ${problem(e)}` };
+  }
+}
+
+/** Back from Stripe: asks Stripe whether the Companies House fee was paid. */
+export async function checkChFee(returnId: string, sessionId: string): Promise<{ ok: boolean; words: string }> {
+  const u = await signedIn();
+  if (!u) return { ok: false, words: SIGNED_OUT };
+  try {
+    const s = await store();
+    const r = await ownedReturn(s, u, returnId);
+    if (!r) return { ok: false, words: "That return isn't in Nucta Filings." };
+    const synced = await syncCheckoutSession(sessionId);
+    if (synced.status === "ignored" || synced.kind !== "ch-accounts" || synced.accountId !== u.accountId || !(synced.returnId === returnId || synced.returnIds?.includes(returnId))) {
+      return { ok: false, words: "That payment isn't for these accounts." };
+    }
+    if (synced.status === "paid") return { ok: true, words: "Payment received. Now file the accounts with Companies House below." };
+    if (synced.status === "pending") return { ok: false, words: "Stripe haven't confirmed the payment yet. If you paid, it will show here within a minute." };
+    return { ok: false, words: synced.status === "refunded" ? "This payment was refunded." : "That payment page expired before it was paid. Nothing was charged." };
+  } catch (e) {
+    return { ok: false, words: `Couldn't check the payment with Stripe. ${problem(e)}` };
   }
 }

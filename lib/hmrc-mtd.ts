@@ -34,7 +34,7 @@ export const mtdEnv = (): MtdEnv => (process.env.HMRC_MTD_ENV === "production" ?
 export const vatForCustomers = (): boolean => mtdReady() && mtdEnv() === "production";
 export const vatAllowed = (u: { admin: boolean } | null | undefined): boolean => Boolean(u) && (vatForCustomers() || (Boolean(u!.admin) && mtdReady()));
 export const mtdReady = () => Boolean((process.env.HMRC_MTD_CLIENT_ID ?? "").trim() && (process.env.HMRC_MTD_CLIENT_SECRET ?? "").trim());
-export const PRODUCT_VERSION = "59";
+export const PRODUCT_VERSION = "61";
 
 const BASES: Record<MtdEnv, { api: string; authorize: string }> = {
   sandbox: { api: "https://test-api.service.hmrc.gov.uk", authorize: "https://test-www.tax.service.gov.uk/oauth/authorize" },

@@ -169,7 +169,7 @@ export default async function Home() {
 
       <section className="s-sec alt" aria-labelledby="price-h">
         <div className="wrap">
-          <h2 id="price-h">{charging ? "One price per return" : "Free while we launch"}</h2>
+          <h2 id="price-h">{charging ? "One price per company, per year" : "Free while we launch"}</h2>
           {charging ? (
             <p className="intro">No subscription. You pay by card when a return is filed, and amending it later costs nothing more.</p>
           ) : (
@@ -177,9 +177,9 @@ export default async function Home() {
           )}
           <div className="price-row">
             {charging
-              ? <div><b>{gbp(PRICES.company.dormant)}</b><p>Per return for a dormant company, filing its own.</p></div>
+              ? <div><b>{gbp(PRICES.company.dormant)}</b><p>A dormant company, for the year.</p></div>
               : <div><b>£0</b><p>Now: every return, filed with HMRC, with the accounts for Companies House.</p></div>}
-            <div><b>{gbp(PRICES.company.perReturn)}</b><p>{charging ? "Per return, for a company filing its own." : `Later, per return, for a company filing its own. ${gbp(PRICES.company.dormant)} for a dormant company.`}</p></div>
+            <div><b>{gbp(PRICES.company.perReturn)}</b><p>{charging ? "A company, for the year: the CT600 to HMRC and the accounts to Companies House." : `Later, a company for the year: the CT600 to HMRC and the accounts to Companies House. ${gbp(PRICES.company.dormant)} for a dormant company.`}</p></div>
             <div><b>{gbp(PRICES.practice.perReturn)}</b><p>{charging ? "Per" : "Later, per"} return, for practices filing for clients. {gbp(PRICES.practice.dormant)} for a dormant company{from ? `, or a yearly membership from ${gbp(from.price)} for ${from.returns} returns` : ""}.</p></div>
           </div>
           <p style={{ marginTop: 28 }}><Link href="/pricing">See pricing in full</Link></p>

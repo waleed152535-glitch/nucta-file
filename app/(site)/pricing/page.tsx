@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PRICES, gbp } from "@/lib/site";
 import { chargingOn, getPlans } from "@/lib/billing";
 
-export const metadata = pageMeta({ title: "Pricing", path: "/pricing", description: "What it costs to file a Company Tax Return with HMRC using Nucta Filings: a price per return with no subscription, or a yearly membership for accountancy practices." });
+export const metadata = pageMeta({ title: "Pricing", path: "/pricing", description: "What it costs to file a Company Tax Return with HMRC and accounts with Companies House using Nucta Filings: £18 per company per year, £8 for a dormant company, with no subscription." });
 
 // Built once, and rebuilt when charging is switched on or off or the plans change (lib/billing-actions.ts).
 
@@ -17,11 +17,11 @@ export default async function Pricing() {
   return (
     <section className="page-top" style={{ paddingBottom: 120 }}>
       <div className="wrap">
-        <h1>{charging ? "One price per return" : "Free while we launch"}</h1>
+        <h1>{charging ? "One price per company, per year" : "Free while we launch"}</h1>
         <p className="intro">
           {charging
-            ? "Pay when a return is filed with HMRC, with no subscription. Practices can pay per return, or buy a year of returns at once."
-            : "Prepare, approve and file Company Tax Returns with HMRC, free. When charging starts it will be per return with no subscription, or a yearly membership for practices — and we'll tell you before anything is charged."}
+            ? "Pay once for each company's year, with no subscription: it covers the CT600 to HMRC and the accounts to Companies House. Practices can also buy a year of places at once."
+            : "Prepare, approve and file Company Tax Returns with HMRC, free. When charging starts it will be one price per company per year with no subscription, or a yearly membership for practices — and we'll tell you before anything is charged."}
         </p>
         <div className="plans">
           {!charging && (
@@ -43,20 +43,21 @@ export default async function Pricing() {
             <h3>Your own company</h3>
             <p className="who">{later}for a director filing their company&apos;s return</p>
             <div className="price">{gbp(PRICES.company.perReturn)}</div>
-            <p className="per">per return filed, or {gbp(PRICES.company.dormant)} for a dormant company</p>
+            <p className="per">per company per year, or {gbp(PRICES.company.dormant)} for a dormant company</p>
             <ul>
               <li>Accounts and computation in iXBRL</li>
               <li>CT600 and CT600A filed to HMRC</li>
+              <li>Accounts filed with Companies House</li>
               <li>HMRC&apos;s receipt kept</li>
               <li>Amendments included</li>
             </ul>
             <Link href="/sign-up" className={`s-btn${charging ? "" : " quiet"}`}>Get started</Link>
           </div>
           <div className="plan">
-            <h3>Practices, per return</h3>
+            <h3>Practices, per company</h3>
             <p className="who">{later}for accountants and formation agents</p>
             <div className="price">{gbp(PRICES.practice.perReturn)}</div>
-            <p className="per">per return filed, or {gbp(PRICES.practice.dormant)} for a dormant company</p>
+            <p className="per">per company per year, or {gbp(PRICES.practice.dormant)} for a dormant company</p>
             <ul>
               <li>Every client on one dashboard</li>
               <li>Online approval by each director</li>
@@ -72,8 +73,8 @@ export default async function Pricing() {
               <div className="price">{pounds(cheapest.price)}</div>
               <p className="per">a year for {cheapest.returns} returns, and larger plans below</p>
               <ul>
-                <li>Everything in per return</li>
-                <li>Each return filed uses one</li>
+                <li>Everything in per company</li>
+                <li>Each company-year uses one</li>
                 <li>Resending and amendments use nothing more</li>
                 <li>Bought from your account page</li>
               </ul>
@@ -86,10 +87,10 @@ export default async function Pricing() {
           <div className="mships" id="memberships">
             <div>
               <h2>Memberships for practices</h2>
-              <p>{charging ? "Pay once for a year of returns." : "When charging starts, practices can also pay once for a year of returns."} Each return filed with HMRC uses one; sending it again, filing both parts of a period over 12 months, and amending it later use nothing more. A membership runs for twelve months from the day it starts, and is bought by card from the account page.</p>
+              <p>{charging ? "Pay once for a year of places." : "When charging starts, practices can also pay once for a year of places."} Each company&apos;s year uses one place, covering its CT600 and its accounts; sending either again, filing both parts of a period over 12 months, and amending the CT600 later use nothing more. A membership runs for twelve months from the day it starts, and is bought by card from the account page.</p>
             </div>
             <table>
-              <thead><tr><th scope="col">Plan</th><th scope="col" className="num">Returns</th><th scope="col" className="num">A year</th><th scope="col" className="num">A return</th></tr></thead>
+              <thead><tr><th scope="col">Plan</th><th scope="col" className="num">Places</th><th scope="col" className="num">A year</th><th scope="col" className="num">A company</th></tr></thead>
               <tbody>
                 {plans.map((p) => (
                   <tr key={p.key}>
@@ -104,7 +105,7 @@ export default async function Pricing() {
           </div>
         )}
 
-        <p className="small" style={{ marginTop: 28 }}>{charging ? "" : "Prices after launch. "}Accounts longer than 12 months make two returns and are charged as one. Filing with Companies House directly from Nucta Filings will be included when it opens.</p>
+        <p className="small" style={{ marginTop: 28 }}>{charging ? "" : "Prices after launch. "}One fee covers a company&apos;s year: the CT600 to HMRC and the accounts to Companies House, whichever is filed first. Accounts longer than 12 months make two CT600s and are charged as one. Amending a CT600 HMRC accepted is included. No VAT is charged. Fees are paid before filing and aren&apos;t refundable.</p>
       </div>
     </section>
   );

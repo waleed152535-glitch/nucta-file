@@ -62,13 +62,13 @@ eq("in the last 30 days: a renewal from the day after", purchaseWindow([m("a", "
 eq("an ended one doesn't stop a new one", purchaseWindow([m("a", "2024-01-01", 2)], "2026-10-26").canBuy, true);
 
 console.log("— words");
-eq("before filing", coverWords(m("a", "2026-01-01", 3), false), "Covered by your Practice membership: this return will be 4 of 10, to 31 December 2026.");
-eq("already counted", coverWords(m("a", "2026-01-01", 4), true), "Covered by your Practice membership: this return is 4 of 10, to 31 December 2026.");
-eq("the payment's description", membershipDescription("Practice", 100, "2026-11-01"), "Nucta Filings membership: Practice, 100 returns, 1 November 2026 to 31 October 2027");
+eq("before filing", coverWords(m("a", "2026-01-01", 3), false), "Covered by your Practice membership: this company-year will be 4 of 10, to 31 December 2026.");
+eq("already counted", coverWords(m("a", "2026-01-01", 4), true), "Covered by your Practice membership: this company-year is 4 of 10, to 31 December 2026.");
+eq("the payment's description", membershipDescription("Practice", 100, "2026-11-01"), "Nucta Filings membership: Practice, 100 places, 1 November 2026 to 31 October 2027");
 {
   const e = membershipEmail({ name: "Hina", planName: "Practice", returns: 100, amountPence: 29900, startsOn: "2026-11-01", paidAt: new Date("2026-10-26T10:00:00Z"), paymentId: "0f3a9c2e-1111-2222-3333-444455556666", receiptUrl: "https://pay.stripe.com/receipts/x", accountUrl: "https://x/account#membership", testMode: true });
-  eq("email subject, marked as a test", e.subject, "[Test] Membership paid: Practice, 100 returns");
-  t("email body: plan, dates, amount, reference, receipt, link", /Plan: Practice, up to 100 returns/.test(e.text) && /Runs: 1 November 2026 to 31 October 2027/.test(e.text) && /Amount: £299\.00/.test(e.text) && /Reference: NF-0F3A9C2E/.test(e.text) && /Card receipt: https:\/\/pay\.stripe\.com/.test(e.text) && /https:\/\/x\/account#membership/.test(e.text) && /no money was taken/.test(e.text), e.text);
+  eq("email subject, marked as a test", e.subject, "[Test] Membership paid: Practice, 100 places");
+  t("email body: plan, dates, amount, reference, receipt, link", /Plan: Practice, up to 100 places/.test(e.text) && /Runs: 1 November 2026 to 31 October 2027/.test(e.text) && /Amount: £299\.00/.test(e.text) && /Reference: NF-0F3A9C2E/.test(e.text) && /Card receipt: https:\/\/pay\.stripe\.com/.test(e.text) && /https:\/\/x\/account#membership/.test(e.text) && /no money was taken/.test(e.text), e.text);
   const live = membershipEmail({ name: "Hina", planName: "Practice", returns: 100, amountPence: 29900, startsOn: "2026-11-01", paidAt: new Date(), paymentId: "x", receiptUrl: null, accountUrl: "u", testMode: false });
   t("a real payment isn't marked as a test", !live.subject.startsWith("[Test]") && /Thank you/.test(live.text) && !/Card receipt/.test(live.text));
 }

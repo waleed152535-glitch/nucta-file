@@ -46,7 +46,7 @@ export default function PlansEditor({ initial }: { initial: Plan[] }) {
           <button type="button" className="btn ghost" onClick={add} disabled={rows.length >= 8}>Add a plan</button>
           {msg && (msg.ok ? <span className="ok-t">{msg.text[0]}</span> : <span className="late-t">{msg.text.join(" ")}</span>)}
         </div>
-        <p className="note" style={{ marginBottom: 0 }}>Each return filed live with HMRC uses one; sending it again, both parts of a long period and amendments use nothing more. A membership runs twelve months. The website&apos;s pricing page shows the plans on offer.</p>
+        <p className="note" style={{ marginBottom: 0 }}>Each company&apos;s year uses one place, whichever is filed first: the CT600 with HMRC or the accounts with Companies House. Sending either again, both parts of a long period and CT600 amendments use nothing more. A membership runs twelve months. The website&apos;s pricing page shows the plans on offer.</p>
       </div>
     </div>
   );

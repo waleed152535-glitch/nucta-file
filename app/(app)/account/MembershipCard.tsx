@@ -44,7 +44,7 @@ export default function MembershipCard({ v, notice }: { v: MembershipView; notic
               <span><b>{used}</b> of {cur.returnsIncluded} returns used</span>
             </div>
             <div className="meter" role="img" aria-label={`${used} of ${cur.returnsIncluded} returns used`}><i style={{ width: `${pct}%` }} /></div>
-            <p className="note">Runs {day(cur.startsOn)} to {day(cur.endsOn)}. {cur.returnsIncluded - used > 0 ? `${cur.returnsIncluded - used} returns left.` : "Every return is used: the next one is charged per return, or buy another membership below."}</p>
+            <p className="note">Runs {day(cur.startsOn)} to {day(cur.endsOn)}. {cur.returnsIncluded - used > 0 ? `${cur.returnsIncluded - used} places left.` : "Every place is used: the next company-year is charged on its own, or buy another membership below."}</p>
           </div>
         )}
         {v.next && <p className="note">Bought and waiting: {v.next.planName}, {v.next.returnsIncluded} returns, from {day(v.next.startsOn)}.</p>}
@@ -70,8 +70,8 @@ export default function MembershipCard({ v, notice }: { v: MembershipView; notic
         {v.charging && !v.canPay && <p className="note">Only the account&apos;s owner can buy a membership.</p>}
         {buyable && v.testMode && <p className="note">Stripe test mode: use card 4242 4242 4242 4242. No money moves.</p>}
         <p className="note" style={{ marginBottom: 0 }}>
-          Each return filed with HMRC uses one. Sending it again, filing both parts of a period over 12 months, and amending it later use nothing more.
-          Without a membership, each return is {gbp(PRICES.practice.perReturn)} ({gbp(PRICES.practice.dormant)} for a dormant company).
+          Each company&apos;s year uses one place, covering its CT600 and its accounts. Sending either again, filing both parts of a period over 12 months, and amending the CT600 later use nothing more.
+          Without a membership, each company&apos;s year is {gbp(PRICES.practice.perReturn)} ({gbp(PRICES.practice.dormant)} for a dormant company).
         </p>
       </div>
     </div>

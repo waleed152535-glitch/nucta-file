@@ -20,8 +20,8 @@ export const SITE = {
  * every return can be prepared, checked and tested free.
  */
 export const PRICES = {
-  company: { perReturn: 39, dormant: 15 },
-  practice: { perReturn: 19, dormant: 9 },
+  company: { perReturn: 18, dormant: 8 },
+  practice: { perReturn: 18, dormant: 8 },
 };
 
 export const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;

@@ -9,7 +9,11 @@ import { absolute } from "@/lib/site";
  */
 export const dynamic = "force-static";
 
-const PRIVATE = ["/dashboard", "/companies", "/returns", "/account", "/gateway", "/live-filing", "/payments", "/companies-house", "/log", "/settings", "/status", "/deadlines", "/calendar.ics", "/verify-email", "/confirm-email", "/approve", "/join", "/api/", "/md/"];
+// Each private page is blocked as itself ($) and with everything under it (/), never as a bare
+// prefix: "Disallow: /account" would also block /accountants.
+const PRIVATE = ["/dashboard", "/companies", "/returns", "/account", "/gateway", "/live-filing", "/payments", "/companies-house", "/log", "/settings", "/status", "/deadlines", "/dormant", "/help", "/verify-email", "/confirm-email", "/approve", "/join"];
+const PRIVATE_FILES = ["/calendar.ics"];
+const PRIVATE_TREES = ["/api/", "/md/"];
 
 export function GET() {
   const body = [
@@ -17,7 +21,9 @@ export function GET() {
     `# Plain Markdown copies of the public pages are listed at ${absolute("/sitemap.md")}, and a guide for AI assistants is at ${absolute("/llms.txt")}.`,
     "User-Agent: *",
     "Allow: /",
-    ...PRIVATE.map((p) => `Disallow: ${p}`),
+    ...PRIVATE.flatMap((p) => [`Disallow: ${p}$`, `Disallow: ${p}/`]),
+    ...PRIVATE_FILES.map((p) => `Disallow: ${p}`),
+    ...PRIVATE_TREES.map((p) => `Disallow: ${p}`),
     "",
     `Sitemap: ${absolute("/sitemap.xml")}`,
     "",

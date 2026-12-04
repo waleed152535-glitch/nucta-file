@@ -1,0 +1,29 @@
+{
+  "appId": "uk.co.nuctafilings.app",
+  "appName": "Nucta Filings",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.nuctafilings.co.uk/dashboard",
+    "errorPath": "offline.html",
+    "allowNavigation": ["www.nuctafilings.co.uk", "nuctafilings.co.uk"]
+  },
+  "appendUserAgent": "NuctaFilingsApp/1.0",
+  "backgroundColor": "#0C1424",
+  "ios": {
+    "contentInset": "never",
+    "scheme": "Nucta Filings",
+    "limitsNavigationsToAppBoundDomains": false,
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#0C1424",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": true
+    }
+  }
+}

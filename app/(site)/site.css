@@ -846,3 +846,8 @@ html:has(.site),body:has(.site){background:#F6F7F9;}
 .price-tag{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-top:26px;}
 .price-tag b{font-family:var(--display);font-size:56px;line-height:1;font-weight:700;letter-spacing:-.045em;color:var(--text);}
 .price-tag span{font-size:15.5px;color:var(--text-3);}
+@media (pointer:coarse){ .site input:not([type=checkbox]):not([type=radio]):not([type=range]),.site select,.site textarea{font-size:max(16px,1em);} }
+.s-head{padding-top:max(14px,env(safe-area-inset-top));}
+@media (orientation:landscape) and (max-height:520px){ .site .wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));} }
+.s-foot{padding-bottom:max(44px,calc(env(safe-area-inset-bottom) + 24px));}
+@supports (-webkit-touch-callout: none){ .site input:not([type=checkbox]):not([type=radio]):not([type=range]),.site select,.site textarea{font-size:max(16px,1em);} }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import AppLockSetting from "./AppLockSetting";
 import { updateProfileAction, changePasswordAction, signOutEverywhereAction, type FormState } from "@/lib/session-actions";
 
 const start: FormState = { problems: [] };
@@ -11,7 +12,7 @@ function Result({ s }: { s: FormState }) {
   return null;
 }
 
-export default function AccountClient({ name, email, firm, kind, team, payments, membership, emailConfirmed = true }: { name: string; email: string; firm: string; kind: string; team?: React.ReactNode; payments?: React.ReactNode; membership?: React.ReactNode; emailConfirmed?: boolean }) {
+export default function AccountClient({ name, email, firm, kind, team, payments, membership, danger, emailConfirmed = true }: { name: string; email: string; firm: string; kind: string; team?: React.ReactNode; payments?: React.ReactNode; membership?: React.ReactNode; danger?: React.ReactNode; emailConfirmed?: boolean }) {
   const [profile, saveProfile, savingProfile] = useActionState(updateProfileAction, start);
   const [pw, savePw, savingPw] = useActionState(changePasswordAction, start);
   return (
@@ -55,6 +56,8 @@ export default function AccountClient({ name, email, firm, kind, team, payments,
             <button className="btn ghost" type="submit">Sign out everywhere</button>
           </div>
         </form>
+        <AppLockSetting />
+        {danger}
       </div>
     </>
   );

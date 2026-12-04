@@ -1,0 +1,78 @@
+# Builds the Nucta Filings iPhone, iPad and Mac app on GitHub's Mac machines and
+# uploads it to App Store Connect (TestFlight). No Mac needed.
+#
+# Run it from GitHub: Actions → "iOS app → TestFlight" → Run workflow.
+# It needs four repository secrets (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID       the 10-character Team ID (developer.apple.com → Membership)
+#   ASC_KEY_ID          the App Store Connect API key's Key ID
+#   ASC_ISSUER_ID       the Issuer ID shown above the API keys
+#   ASC_KEY_P8          the whole contents of the AuthKey_XXXX.p8 file
+# See ios-app/README.md.
+name: iOS app → TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version people see in the App Store (e.g. 1.0)"
+        required: true
+        default: "1.0"
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install the app's packages
+        run: npm ci
+
+      - name: Copy the web settings and plugins into the Xcode project
+        run: npx cap sync ios
+
+      - name: Put the App Store Connect key where Xcode can read it
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          python3 -c 'import plistlib,sys; plistlib.dump({"method":"app-store-connect","destination":"upload","teamID":sys.argv[1],"signingStyle":"automatic","manageAppVersionAndBuildNumber":False}, open(sys.argv[2],"wb"))' "${{ secrets.APPLE_TEAM_ID }}" "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Build and sign
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="${{ inputs.version }}" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+
+      - name: Upload to App Store Connect
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

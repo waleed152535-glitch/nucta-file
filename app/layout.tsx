@@ -7,6 +7,7 @@ import "@fontsource/public-sans/800.css";
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./globals.css";
 import { siteOrigin } from "@/lib/site";
+import NativeBridge from "@/components/NativeBridge";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
@@ -28,13 +29,15 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Lets pages reach the screen edges on iPhones with a notch; the CSS keeps content inside the safe area.
+  viewportFit: "cover",
   themeColor: "#F6F7F9",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB">
-      <body>{children}</body>
+      <body>{children}<NativeBridge /></body>
     </html>
   );
 }

@@ -5,6 +5,7 @@ import PaymentsCard from "./PaymentsCard";
 import MembershipCard from "./MembershipCard";
 import AccountClient from "./AccountClient";
 import TeamCard from "./TeamCard";
+import DeleteAccountCard from "./DeleteAccountCard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your account" };
@@ -24,6 +25,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   return (
     <AccountClient name={u.name} email={u.email} firm={u.accountName} kind={u.accountKind} emailConfirmed={!emailCheckNeeded(u)}
       membership={<MembershipCard v={membership} notice={notice} />}
-      team={<TeamCard team={team} />} payments={<PaymentsCard payments={payments} />} />
+      team={<TeamCard team={team} />} payments={<PaymentsCard payments={payments} />}
+      danger={<DeleteAccountCard owner={team.you?.role === "owner"} others={Math.max(0, team.members.length - 1)} />} />
   );
 }

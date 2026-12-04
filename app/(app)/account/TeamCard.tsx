@@ -24,6 +24,7 @@ export default function TeamCard({ team }: { team: TeamView }) {
       <div className="hd"><h3>Team</h3><span className="note">Everyone here sees and works on the same companies</span></div>
       <div className="bd">
         {team.error && <div className="banner bad"><span>✕</span><span>{team.error}</span></div>}
+        <div className="tscroll">
         <table>
           <thead><tr><th>Name</th><th>Email</th><th>Role</th><th className="num">Last signed in</th><th /></tr></thead>
           <tbody>
@@ -47,6 +48,7 @@ export default function TeamCard({ team }: { team: TeamView }) {
             ))}
           </tbody>
         </table>
+        </div>
         {owner ? (
           <div style={{ marginTop: 18 }}>
             <div className="row3" style={{ alignItems: "end" }}>

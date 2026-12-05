@@ -193,7 +193,8 @@ export default function DormantClient({ userName, today }: { userName: string; t
                   <b>First, pay £{toPay} for {unpaid.length} compan{unpaid.length === 1 ? "y" : "ies"}</b> (£{unpaid[0].fee.amount} each, covering the year&apos;s accounts and any CT600) on Stripe&apos;s secure page.
                   Fill in each company&apos;s period, share capital and director first; type the authentication codes after paying, as they aren&apos;t kept.
                   <div style={{ marginTop: 8 }}>
-                    <button type="button" className="btn sm" disabled={paying || running !== null || !unpaid.every((c) => rowProblems(c).filter((p) => !/authentication code/.test(p)).length === 0)} onClick={() => void payAll()}>
+                    <span className="app-pay-note note">The fee can&apos;t be paid in the app.</span>
+                    <button type="button" className="btn sm pay-action" disabled={paying || running !== null || !unpaid.every((c) => rowProblems(c).filter((p) => !/authentication code/.test(p)).length === 0)} onClick={() => void payAll()}>
                       {paying ? "Opening…" : `Pay £${toPay} by card`}
                     </button>
                   </div>

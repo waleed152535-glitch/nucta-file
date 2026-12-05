@@ -1,5 +1,7 @@
 "use server";
 
+import { IN_APP_NO_PAYMENT, fromIosApp } from "./in-app";
+
 /**
  * Bulk dormant filing: list the account's companies with what Companies
  * House expect next, then file dormant accounts for each one chosen, one at
@@ -184,6 +186,7 @@ async function prepareDormantReturn(s: Awaited<ReturnType<typeof store>>, compan
 export async function payDormantFees(rows: DormantRow[], approvedOn: string): Promise<{ ok: boolean; url?: string; problem?: string; nothingDue?: boolean; problems?: { companyId: string; text: string }[] }> {
   const u = await signedIn();
   if (!u) return { ok: false, problem: SIGNED_OUT };
+  if (await fromIosApp()) return { ok: false, problem: IN_APP_NO_PAYMENT };
   if (!rows.length) return { ok: false, problem: "Tick at least one company." };
   try {
     const s = await store();

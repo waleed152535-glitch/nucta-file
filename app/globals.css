@@ -686,3 +686,8 @@ html[data-app] .sitelink{display:none;}
 @supports (-webkit-touch-callout: none){
   input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em);}
 }
+/* In the iPhone, iPad and Mac app there is nothing to buy (Apple's rules on purchases): the pay
+   buttons are left out and a short note takes their place. */
+.app-pay-note{display:none;}
+html[data-app] .pay-action{display:none !important;}
+html[data-app] .app-pay-note{display:inline-block;}

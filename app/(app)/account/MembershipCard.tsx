@@ -59,13 +59,14 @@ export default function MembershipCard({ v, notice }: { v: MembershipView; notic
               <span className="price">{gbp(p.price)}<small> a year</small></span>
               <span className="note">About {gbp(Math.round((p.price / p.returns) * 100) / 100)} a return</span>
               {buyable && (
-                <button type="button" className="btn" disabled={busy !== null} onClick={() => buy(p.key)}>
+                <button type="button" className="btn pay-action" disabled={busy !== null} onClick={() => buy(p.key)}>
                   {busy === p.key ? "Opening Stripe…" : v.window.renewal ? `Renew from ${day(v.window.startsOn)}` : `Pay ${gbp(p.price)} by card`}
                 </button>
               )}
             </div>
           ))}
         </div>
+        {buyable && <p className="app-pay-note note">Memberships can&apos;t be bought in the app.</p>}
         {v.charging && v.window.why && <p className="note">{v.window.why}</p>}
         {v.charging && !v.canPay && <p className="note">Only the account&apos;s owner can buy a membership.</p>}
         {buyable && v.testMode && <p className="note">Stripe test mode: use card 4242 4242 4242 4242. No money moves.</p>}

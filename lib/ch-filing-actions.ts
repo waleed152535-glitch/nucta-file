@@ -1,5 +1,7 @@
 "use server";
 
+import { IN_APP_NO_PAYMENT, fromIosApp } from "./in-app";
+
 /**
  * Filing a return's accounts with Companies House, from the return's last
  * step. Every action checks the person is signed in and the return belongs
@@ -161,6 +163,7 @@ export async function checkChFiling(returnId: string): Promise<{ ok: boolean; pr
 
 /** Opens Stripe's page to pay the Companies House filing fee for this return's accounts. */
 export async function payChFee(returnId: string): Promise<{ ok: boolean; url?: string; problem?: string; alreadyPaid?: boolean }> {
+  if (await fromIosApp()) return { ok: false, problem: IN_APP_NO_PAYMENT };
   const u = await currentUser();
   if (!u) return { ok: false, problem: SIGNED_OUT };
   if (emailCheckNeeded(u)) return { ok: false, problem: `Confirm your email address first: open the link we sent to ${u.email}. The payment confirmation goes there.` };

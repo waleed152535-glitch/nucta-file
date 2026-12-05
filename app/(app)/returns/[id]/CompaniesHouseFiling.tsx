@@ -143,7 +143,7 @@ export default function CompaniesHouseFiling({ returnId, refreshKey, hmrcReady =
                 {feeDue ? <><b>This year&apos;s fee: £{st.fee.amount}.</b> Paid once by card on Stripe&apos;s secure page, before the authentication code is typed. It covers these accounts and the CT600 to HMRC for the same year, and filing either again if they&apos;re rejected.{st.fee.testMode ? " Test mode: use card 4242 4242 4242 4242." : ""}</>
                   : st.fee.status === "paid" ? <>This year&apos;s fee is paid (CT600 and accounts){st.fee.paidAt ? ` on ${day(st.fee.paidAt.slice(0, 10))}` : ""}{st.fee.reference ? ` · reference ${st.fee.reference}` : ""}.{" "}{st.fee.receiptUrl && <a href={st.fee.receiptUrl} target="_blank" rel="noreferrer">Card receipt</a>}</>
                   : <>{st.fee.words}</>}
-                {feeDue && <div style={{ marginTop: 8 }}><button type="button" className="btn sm" onClick={pay} disabled={pending}>{pending ? "Opening…" : `Pay £${st.fee.amount} by card`}</button></div>}
+                {feeDue && <div style={{ marginTop: 8 }}><button type="button" className="btn sm pay-action" onClick={pay} disabled={pending}>{pending ? "Opening…" : `Pay £${st.fee.amount} by card`}</button><span className="app-pay-note note">The fee can&apos;t be paid in the app.</span></div>}
               </span>
             </div>
           )}

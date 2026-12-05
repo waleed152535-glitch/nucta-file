@@ -1,5 +1,7 @@
 "use server";
 
+import { IN_APP_NO_PAYMENT, fromIosApp } from "./in-app";
+
 /**
  * The filing fee, from the browser: paying for a return, checking a payment
  * when the customer comes back from Stripe, the account's payment history,
@@ -18,6 +20,7 @@ import { checkPlans, currentMembership, nextMembership, purchaseWindow, type Pla
 import { PRICES } from "./site";
 
 export async function payFilingFee(returnId: string): Promise<{ ok: boolean; url?: string; problem?: string; alreadyPaid?: boolean }> {
+  if (await fromIosApp()) return { ok: false, problem: IN_APP_NO_PAYMENT };
   const u = await currentUser();
   if (!u) return { ok: false, problem: SIGNED_OUT };
   if (emailCheckNeeded(u)) return { ok: false, problem: `Confirm your email address first: open the link we sent to ${u.email}. The payment confirmation goes there.` };
@@ -105,6 +108,7 @@ export async function myMembership(): Promise<MembershipView> {
 }
 
 export async function buyMembership(planKey: string): Promise<{ ok: boolean; url?: string; problem?: string }> {
+  if (await fromIosApp()) return { ok: false, problem: IN_APP_NO_PAYMENT };
   const u = await currentUser();
   if (!u) return { ok: false, problem: SIGNED_OUT };
   if (u.accountKind === "company") return { ok: false, problem: "Memberships are for practices filing for clients. A company filing its own return pays per return." };

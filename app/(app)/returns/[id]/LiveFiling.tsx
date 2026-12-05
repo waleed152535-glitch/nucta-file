@@ -159,8 +159,9 @@ export default function LiveFiling({ returnId, preview, refreshKey, onFiled, onT
                 ) : (
                   <div className="feeline">
                     <span className="amt">{gbp(fee.amount)}</span>
-                    <button type="button" className="btn" disabled={pending || paying || pic.emailCheckNeeded} onClick={pay}>{paying ? "Opening the payment page…" : "Pay by card"}</button>
-                    <span className="note" style={{ flex: "1 1 260px" }}>
+                    <button type="button" className="btn pay-action" disabled={pending || paying || pic.emailCheckNeeded} onClick={pay}>{paying ? "Opening the payment page…" : "Pay by card"}</button>
+                    <span className="app-pay-note note">The fee can&apos;t be paid in the app.</span>
+                    <span className="note pay-action" style={{ flex: "1 1 260px" }}>
                       {pic.emailCheckNeeded ? "Confirm your email address first — the payment confirmation goes there." : <>On Stripe&apos;s secure page; Nucta Filings never sees the card. One fee covers this year: the CT600 to HMRC and the accounts to Companies House, sending either again if something needs fixing, and amending the CT600 later.{fee.testMode ? " Test mode: use card 4242 4242 4242 4242." : ""}</>}
                     </span>
                     {/membership/.test(fee.words) && <span className="note" style={{ flexBasis: "100%" }}>{fee.words}</span>}

@@ -20,6 +20,7 @@ const TABS = [
   { href: "/deadlines", label: "Deadlines", also: [] as string[] },
 ];
 const ADMIN = [
+  { href: "/support", label: "Support desk" },
   { href: "/live-filing", label: "Live filing" },
   { href: "/payments", label: "Payments" },
   { href: "/gateway", label: "HMRC test console" },
@@ -69,6 +70,7 @@ export default function AppBar({ user, theme: initialTheme = "dark" }: { user: B
           </nav>
           <span className="grow" />
           <Link href="/help" className={`sitelink${path.startsWith("/help") ? " active" : ""}`} title="How Nucta Filings works, step by step">Help</Link>
+          <Link href="/support" className={`sitelink${path.startsWith("/support") ? " active" : ""}`} title="Ask Nucta Filings about a problem">Support</Link>
           <Link href="/" className="sitelink" title="The Nucta Filings website: features, pricing and guides">Website</Link>
           <button type="button" className="findbtn" onClick={() => setPalette("find")} aria-label="Search (Ctrl+K)">
             <span className="ic" aria-hidden /><span className="grow">Search companies and returns</span><kbd>Ctrl K</kbd>
@@ -89,6 +91,7 @@ export default function AppBar({ user, theme: initialTheme = "dark" }: { user: B
               <div className="who"><b>{user.name}</b><span>{user.accountName}</span><br /><span>{user.email}</span></div>
               <Link href="/account">Your account</Link>
               <Link href="/help">Help: how Nucta Filings works</Link>
+              <Link href="/support">Support: ask us about a problem</Link>
               <a href="/calendar.ics">Add deadlines to your calendar</a>
               <div className="sec" id="theme-label">Look</div>
               <div className="themes" role="radiogroup" aria-labelledby="theme-label">
@@ -108,6 +111,7 @@ export default function AppBar({ user, theme: initialTheme = "dark" }: { user: B
         {TABS.map((t) => <Link key={t.href} href={t.href} className={active(t) ? "active" : ""}>{t.label}</Link>)}
         <Link href="/account" className={path.startsWith("/account") ? "active" : ""}>Account</Link>
         <Link href="/help" className={path.startsWith("/help") ? "active" : ""}>Help</Link>
+        <Link href="/support" className={path.startsWith("/support") ? "active" : ""}>Support</Link>
         <Link href="/">Website</Link>
         {user.admin && <Link href="/gateway" className={path.startsWith("/gateway") ? "active" : ""}>Admin</Link>}
       </nav>

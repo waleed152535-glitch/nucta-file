@@ -439,3 +439,38 @@ export const chFilings = pgTable("nf_ch_filings", {
   notifiedAt: timestamp("notified_at", { withTimezone: true }),
   createdAt: now(),
 }, (t) => [index("ch_filings_return_idx").on(t.returnId), uniqueIndex("ch_filings_number_unique").on(t.submissionNumber)]);
+
+/**
+ * Support tickets: a customer describes a problem in the software, Nucta
+ * Filings' team is emailed, and the conversation carries on in the ticket
+ * (and by email). A ticket belongs to the account; its messages are kept in
+ * order, from the customer or from the team.
+ */
+export const tickets = pgTable("nf_tickets", {
+  id: id(),
+  /** What people quote, e.g. NF-7K3Q9P. */
+  ref: text("ref").notNull(),
+  accountId: text("account_id").notNull(),
+  userId: text("user_id"),
+  userName: text("user_name").notNull(),
+  userEmail: text("user_email").notNull(),
+  topic: text("topic").notNull(),
+  subject: text("subject").notNull(),
+  companyId: text("company_id"),
+  returnId: text("return_id"),
+  /** Where the customer was when they asked, for context. */
+  page: text("page"),
+  /** open: waiting for the team · answered: waiting for the customer · closed. */
+  status: text("status").default("open").notNull(),
+  createdAt: now(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("tickets_account_idx").on(t.accountId), index("tickets_status_idx").on(t.status), uniqueIndex("tickets_ref_unique").on(t.ref)]);
+
+export const ticketMessages = pgTable("nf_ticket_messages", {
+  id: id(),
+  ticketId: text("ticket_id").notNull().references(() => tickets.id, { onDelete: "cascade" }),
+  fromTeam: boolean("from_team").default(false).notNull(),
+  authorName: text("author_name").notNull(),
+  body: text("body").notNull(),
+  createdAt: now(),
+}, (t) => [index("ticket_messages_ticket_idx").on(t.ticketId)]);

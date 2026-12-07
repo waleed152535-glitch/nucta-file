@@ -11,7 +11,7 @@ export const dynamic = "force-static";
 
 // Each private page is blocked as itself ($) and with everything under it (/), never as a bare
 // prefix: "Disallow: /account" would also block /accountants.
-const PRIVATE = ["/dashboard", "/companies", "/returns", "/account", "/gateway", "/live-filing", "/payments", "/companies-house", "/log", "/settings", "/status", "/deadlines", "/dormant", "/help", "/verify-email", "/confirm-email", "/approve", "/join"];
+const PRIVATE = ["/dashboard", "/companies", "/returns", "/account", "/gateway", "/live-filing", "/payments", "/companies-house", "/log", "/settings", "/status", "/deadlines", "/dormant", "/help", "/support", "/verify-email", "/confirm-email", "/approve", "/join"];
 const PRIVATE_FILES = ["/calendar.ics"];
 const PRIVATE_TREES = ["/api/", "/md/"];
 

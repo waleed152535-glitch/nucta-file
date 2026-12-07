@@ -8,7 +8,7 @@ export const DORMANT = {
   path: "/dormant-company-accounts",
   title: "File dormant company accounts online",
   metaTitle: `Dormant company accounts: file online for £${PRICES.dormant} a year`,
-  description: `File a dormant company's accounts with Companies House online, and a nil CT600 if HMRC ask for one, for £${PRICES.dormant} a year with no VAT on top. Free while we launch.`,
+  description: `File a dormant company's accounts with Companies House online, and a nil CT600 if HMRC ask for one, for £${PRICES.dormant} a year with no VAT on top.`,
   intro: "A dormant company still files accounts with Companies House every year. Nucta Filings prepares the dormant accounts from the company's record, the director approves them, and they are filed in a few minutes — with a nil Company Tax Return if HMRC have asked for one.",
   updated: "2026-12-03",
   steps: [
@@ -46,7 +46,7 @@ export const DORMANT = {
     },
   ],
   faq: [
-    { q: "How much does it cost to file dormant accounts with Nucta Filings?", a: `£${PRICES.dormant} for the company's year, with no VAT on top. That covers the dormant accounts to Companies House and, when HMRC ask for one, the nil CT600. Filing is free while Nucta Filings launches.` },
+    { q: "How much does it cost to file dormant accounts with Nucta Filings?", a: `£${PRICES.dormant} for the company's year, with no VAT on top. That covers the dormant accounts to Companies House and, when HMRC ask for one, the nil CT600.` },
     { q: "Can I file dormant accounts for several companies at once?", a: "Yes. Formation agents and accountants can choose several dormant companies, approve them and file them together." },
     { q: "Do I need a Companies House authentication code?", a: "Yes. Companies House ask for the company's 6-character authentication code with every software filing. It is sent to the registered office when the company is formed, and can be requested again from Companies House." },
     { q: "My company has a bank account with interest. Is it still dormant?", a: "Not for Corporation Tax: interest is income, so HMRC would expect a return. It may still be dormant for Companies House if there were no other transactions. If in doubt, prepare it as a trading company with its small amount of income." },

@@ -691,3 +691,24 @@ html[data-app] .sitelink{display:none;}
 .app-pay-note{display:none;}
 html[data-app] .pay-action{display:none !important;}
 html[data-app] .app-pay-note{display:inline-block;}
+
+/* ——— Support tickets (build 69) ——— */
+.support-page{max-width:980px;}
+.ticket-list{list-style:none;margin:0;padding:0;}
+.ticket-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--border-2);}
+.ticket-list li:first-child{border-top:0;padding-top:0;}
+.ticket-list a{display:flex;flex-direction:column;gap:3px;min-width:0;color:inherit;text-decoration:none;}
+.ticket-list a:hover .t-sub{text-decoration:underline;}
+.ticket-list .t-sub{font-weight:600;color:var(--strong);overflow-wrap:anywhere;}
+table.tickets{width:100%;border-collapse:collapse;font-size:13.5px;}
+table.tickets th{text-align:left;font-size:12px;font-weight:600;color:var(--faint);padding:0 10px 8px 0;}
+table.tickets td{padding:10px 10px 10px 0;border-top:1px solid var(--border-2);vertical-align:top;}
+.thread{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:12px;}
+.thread li{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;max-width:780px;}
+.thread li.team{border-color:var(--accent-line);background:var(--accent-soft);margin-left:auto;}
+.thread .who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;font-size:13px;}
+.thread .msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14.5px;}
+.ticket-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 20px;font-size:14px;}
+.ticket-facts > div{display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere;}
+.ticket-facts .note{font-size:12px;}
+@media (max-width:760px){ .support-page .grid2{grid-template-columns:minmax(0,1fr);gap:0;} .thread li.team{margin-left:0;} }

@@ -36,7 +36,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Prices, as each provider lists them",
         paragraphs: [
-          "Nucta Filings: £8 a year for a dormant company and £18 a year for a trading company, covering the CT600 and the accounts to Companies House, with no VAT on top. Accountants can pay £200 a year for up to 100 companies. Filing is free while Nucta Filings launches.",
+          "Nucta Filings: £8 a year for a dormant company and £18 a year for a trading company, covering the CT600 and the accounts to Companies House, with no VAT on top. Accountants can pay £200 a year for up to 100 companies.",
           "WeFile: £15 per filing for a dormant company and £25 per filing for a trading company, plus VAT, each covering the CT600 and the Companies House accounts. An accountant membership is £250 a year plus VAT for up to 100 filings.",
           "TinyTax: £20 a year plus VAT for a dormant company, £79 a year plus VAT for one trading company, and plans for several companies from £99 a year plus VAT.",
           "Inform Direct: dormant accounts prepared and filed for £25 plus VAT.",

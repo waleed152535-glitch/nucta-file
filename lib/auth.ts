@@ -236,13 +236,13 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
 }
 
 /** Sends an email and, if it fails, says why in the email service's own words. */
-export async function sendEmailChecked(to: string, subject: string, text: string): Promise<{ ok: boolean; error?: string }> {
+export async function sendEmailChecked(to: string, subject: string, text: string, replyTo?: string): Promise<{ ok: boolean; error?: string }> {
   if (!emailReady()) return { ok: false, error: "RESEND_API_KEY and EMAIL_FROM aren't both set in the hosting settings." };
   try {
     const r = await fetch(`${process.env.RESEND_API_BASE ?? "https://api.resend.com"}/emails`, {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, text }),
+      body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
     if (r.ok) return { ok: true };
     const body = await r.text().catch(() => "");

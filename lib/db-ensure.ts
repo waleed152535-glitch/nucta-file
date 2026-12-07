@@ -57,6 +57,13 @@ export const LATER_STATEMENTS = [
   'CREATE UNIQUE INDEX IF NOT EXISTS "ch_filings_number_unique" ON "nf_ch_filings" ("submission_number")',
   // Companies House filings are charged separately from HMRC's, one company or many at once (build 60).
   'ALTER TABLE "nf_payments" ADD COLUMN IF NOT EXISTS "return_ids" jsonb',
+  // Support tickets (build 69). They go with the account when it is deleted.
+  `CREATE TABLE IF NOT EXISTS "nf_tickets" ("id" text PRIMARY KEY NOT NULL, "ref" text NOT NULL, "account_id" text NOT NULL REFERENCES "nf_accounts"("id") ON DELETE cascade, "user_id" text, "user_name" text NOT NULL, "user_email" text NOT NULL, "topic" text NOT NULL, "subject" text NOT NULL, "company_id" text, "return_id" text, "page" text, "status" text DEFAULT 'open' NOT NULL, "created_at" timestamp with time zone DEFAULT now() NOT NULL, "updated_at" timestamp with time zone DEFAULT now() NOT NULL)`,
+  'CREATE INDEX IF NOT EXISTS "tickets_account_idx" ON "nf_tickets" USING btree ("account_id")',
+  'CREATE INDEX IF NOT EXISTS "tickets_status_idx" ON "nf_tickets" USING btree ("status")',
+  'CREATE UNIQUE INDEX IF NOT EXISTS "tickets_ref_unique" ON "nf_tickets" ("ref")',
+  `CREATE TABLE IF NOT EXISTS "nf_ticket_messages" ("id" text PRIMARY KEY NOT NULL, "ticket_id" text NOT NULL REFERENCES "nf_tickets"("id") ON DELETE cascade, "from_team" boolean DEFAULT false NOT NULL, "author_name" text NOT NULL, "body" text NOT NULL, "created_at" timestamp with time zone DEFAULT now() NOT NULL)`,
+  'CREATE INDEX IF NOT EXISTS "ticket_messages_ticket_idx" ON "nf_ticket_messages" USING btree ("ticket_id")',
 ];
 
 let done: Promise<void> | null = null;

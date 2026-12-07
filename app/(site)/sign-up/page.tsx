@@ -19,7 +19,7 @@ export default async function SignUp({ searchParams }: { searchParams: Promise<{
             <li>Enter the year&apos;s figures; the tax works itself out.</li>
             <li>Download the accounts, computation and CT600, and an approval pack for the director.</li>
             <li>File the CT600 with HMRC and the accounts with Companies House, from the same screen.</li>
-            <li>Free while we launch.</li>
+            <li>£18 a year per company (£8 dormant), paid only when you file.</li>
           </ul>
         </div>
         <SignUpForm company={company} />

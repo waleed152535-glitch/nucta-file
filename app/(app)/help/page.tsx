@@ -151,7 +151,7 @@ export default function HelpPage() {
           </section>
         ))}
         <div className="card help-sec"><div className="bd">
-          <p style={{ margin: 0 }}>Stuck, or something isn&apos;t clear? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with the company&apos;s name, and we&apos;ll help.</p>
+          <p style={{ margin: 0 }}>Stuck, or something isn&apos;t clear? <Link href="/support#new-ticket">Open a support ticket</Link> and we&apos;ll reply by email, usually within one working day. Or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
         </div></div>
       </div>
     </>

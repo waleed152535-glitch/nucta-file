@@ -201,7 +201,7 @@ export default async function Home() {
       <section className="closing" aria-labelledby="closing-h">
         <div className="wrap">
           <h2 id="closing-h">Your next return, ready before the deadline.</h2>
-          <p>Create an account, add the company, enter the year&apos;s figures and file with HMRC — free while we launch.</p>
+          <p>Create an account, add the company, enter the year&apos;s figures and file with HMRC. Preparing is free; filing is £18 a year per company, £8 if dormant.</p>
           <div className="ctas">
             <Link href="/sign-up" className="s-btn big">Create your account</Link>
             <a href={`mailto:${SITE.email}`} className="s-btn quiet big">Email us</a>

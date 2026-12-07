@@ -69,7 +69,7 @@ export function calculatorMarkdown(): string {
 
 export function dormantMarkdown(): string {
   const d = DORMANT;
-  const out = [`# ${d.title}`, "", `> ${d.intro}`, "", `Price: £${PRICES.dormant} per company per year, no VAT on top (free while Nucta Filings launches). Page: ${absolute(d.path)}`, "", "## How it works", ""];
+  const out = [`# ${d.title}`, "", `> ${d.intro}`, "", `Price: £${PRICES.dormant} per company per year, no VAT on top. Page: ${absolute(d.path)}`, "", "## How it works", ""];
   d.steps.forEach((s, i) => out.push(`${i + 1}. **${s.heading}.** ${s.text}`));
   out.push("");
   for (const r of d.rules) {
@@ -86,7 +86,7 @@ export function pricingMarkdown(): string {
   return [
     `# ${SITE.product} pricing`,
     "",
-    "> One fee per company per year covers the Company Tax Return (CT600) to HMRC and the accounts to Companies House. No VAT is charged. Filing is free while Nucta Filings launches; the prices below start later, with notice.",
+    "> One fee per company per year covers the Company Tax Return (CT600) to HMRC and the accounts to Companies House. No VAT is charged. Preparing is free; filing is charged per company per year.",
     "",
     "## Companies filing their own",
     "",

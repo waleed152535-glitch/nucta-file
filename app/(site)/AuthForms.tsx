@@ -33,7 +33,7 @@ export function SignUpForm({ company }: { company?: string }) {
   return (
     <form action={act} className="auth-card">
       <h1>Create your account</h1>
-      <p className="sub">Free while we launch — file as many returns as you like.</p>
+      <p className="sub">Free to prepare. Filing is £18 a year per company, or £8 if dormant.</p>
       <Problems s={s} />
       {company && <input type="hidden" name="company" value={company} />}
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>

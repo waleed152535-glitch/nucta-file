@@ -389,6 +389,7 @@ export async function syncCheckoutSession(sessionId: string): Promise<Synced> {
   if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return { status: "ignored" };
   const cs = await stripe<CheckoutSession>("GET", `/v1/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=payment_intent.latest_charge`);
   const m = cs.metadata ?? {};
+  if (m.nf_app === "nucta-file" && m.nf_kind === "signup") return completeSignup(cs);
   const kind = m.nf_kind === "membership" ? "membership" : m.nf_kind === "ch-accounts" ? "ch-accounts" : "filing";
   if (m.nf_app !== "nucta-file" || !m.nf_account || (kind === "filing" && !m.nf_return)) return { status: "ignored" };
   const s = await store();
@@ -488,4 +489,107 @@ export async function recentPayments(limit = 50): Promise<PaymentRow[]> {
     .leftJoin(s.accounts, s.eq(s.accounts.id, s.payments.accountId))
     .orderBy(s.desc(s.payments.createdAt)).limit(limit);
   return rows.map((x) => toRow(x.p, x.account ?? undefined));
+}
+
+// ---- accountants pay first, then the account is made (build 70) ----
+
+export interface SignupDetails { email: string; name: string; firm: string; passwordHash: string }
+
+/**
+ * Keeps an accountant's sign-up details and makes the Stripe page for the
+ * membership. Nothing else exists until the payment is confirmed. The caller
+ * has checked the details, the plan, and that no account has this email.
+ */
+export async function startSignupCheckout(d: SignupDetails, plan: Plan): Promise<StartedCheckout & { signupId?: string }> {
+  const s = await store();
+  const signupId = randomUUID();
+  const startsOn = new Date().toISOString().slice(0, 10);
+  const description = membershipDescription(plan.name, plan.returns, startsOn);
+  const meta = { nf_app: "nucta-file", nf_kind: "signup", nf_signup: signupId, nf_plan: plan.key, nf_plan_name: plan.name.slice(0, 40), nf_returns: String(plan.returns), nf_starts: startsOn };
+  const cs = await stripe<CheckoutSession>("POST", "/v1/checkout/sessions", {
+    mode: "payment",
+    line_items: [{ quantity: 1, price_data: { currency: "gbp", unit_amount: Math.round(plan.price * 100), product_data: { name: `Nucta Filings membership: ${plan.name}`, description } } }],
+    customer_email: d.email,
+    client_reference_id: signupId,
+    metadata: { ...meta, nf_desc: description.slice(0, 450), nf_firm: d.firm.slice(0, 100) },
+    payment_intent_data: { description: description.slice(0, 1000), metadata: meta },
+    success_url: `${siteUrl()}/sign-up/complete?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${siteUrl()}/sign-up?payment=cancelled`,
+    expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
+  }, signupId);
+  if (!cs.url) return { ok: false, problem: "Stripe didn't give a payment page. Try again in a moment." };
+  await s.db.insert(s.pendingSignups).values({
+    id: signupId, email: d.email, name: d.name, firm: d.firm, passwordHash: d.passwordHash, planKey: plan.key, stripeSessionId: cs.id, status: "pending",
+  });
+  return { ok: true, url: cs.url, signupId };
+}
+
+/**
+ * A paid sign-up becomes an account: the account, its first user, the payment
+ * and the membership, once, however many times Stripe or the browser come back.
+ */
+async function completeSignup(cs: CheckoutSession): Promise<Synced> {
+  const m = cs.metadata ?? {};
+  const s = await store();
+  const [p] = await s.db.select().from(s.pendingSignups).where(s.eq(s.pendingSignups.id, m.nf_signup ?? ""));
+  if (!p || p.stripeSessionId !== cs.id) return { status: "ignored" };
+  const paid = cs.payment_status === "paid" || cs.payment_status === "no_payment_required";
+  if (!paid) {
+    if (cs.status === "expired" && p.status === "pending") await s.db.update(s.pendingSignups).set({ status: "expired" }).where(s.eq(s.pendingSignups.id, p.id));
+    return { status: cs.status === "expired" ? "expired" : "pending" };
+  }
+  if (p.status === "done" && p.accountId) return { status: "paid", kind: "membership", accountId: p.accountId };
+  // Only one request gets to make the account.
+  const [claimed] = await s.db.update(s.pendingSignups).set({ status: "creating" })
+    .where(s.and(s.eq(s.pendingSignups.id, p.id), s.inArray(s.pendingSignups.status, ["pending", "expired"]))).returning();
+  if (!claimed) return { status: "pending" };
+  const [taken] = await s.db.select({ id: s.users.id }).from(s.users).where(s.eq(s.users.email, p.email));
+  if (taken) {
+    // Someone made an account with this email while the payment page was open: nothing is created, the payment is refunded by hand.
+    await s.db.update(s.pendingSignups).set({ status: "taken", problem: "An account with this email was made before the payment came back. Refund the payment in Stripe." }).where(s.eq(s.pendingSignups.id, p.id));
+    return { status: "paid", kind: "membership" };
+  }
+  const accountId = randomUUID(), userId = randomUUID(), paymentId = randomUUID();
+  const pi = cs.payment_intent && typeof cs.payment_intent === "object" ? cs.payment_intent : null;
+  const paymentIntent = typeof cs.payment_intent === "string" ? cs.payment_intent : pi?.id ?? null;
+  const charge = pi?.latest_charge && typeof pi.latest_charge === "object" ? pi.latest_charge : null;
+  await s.db.insert(s.accounts).values({ id: accountId, name: p.firm, kind: "practice" });
+  await s.db.insert(s.users).values({ id: userId, accountId, email: p.email, name: p.name, passwordHash: p.passwordHash, lastLoginAt: new Date(), role: "owner" });
+  await s.db.insert(s.payments).values({
+    id: paymentId, accountId, returnId: null, kind: "membership", userId, stripeSessionId: cs.id, paymentIntent, receiptUrl: charge?.receipt_url ?? null,
+    amount: cs.amount_total ?? 0, currency: cs.currency ?? "gbp", description: m.nf_desc ?? "Nucta Filings membership", status: "paid", email: p.email, paidAt: new Date(),
+  }).onConflictDoNothing();
+  const [pay] = await s.db.select().from(s.payments).where(s.eq(s.payments.stripeSessionId, cs.id));
+  if (pay) await ensureMembership(s, pay, m);
+  await s.db.update(s.pendingSignups).set({ status: "done", accountId, userId, doneAt: new Date() }).where(s.eq(s.pendingSignups.id, p.id));
+  let emailed = false;
+  if (pay) {
+    const [c] = await s.db.update(s.payments).set({ confirmedAt: new Date() }).where(s.and(s.eq(s.payments.id, pay.id), s.isNull(s.payments.confirmedAt))).returning();
+    if (c) emailed = await sendFeeConfirmation(s, c, m).catch(() => false);
+  }
+  return { status: "paid", kind: "membership", paymentId: pay?.id, accountId, emailed };
+}
+
+/** The sign-up a Stripe page belongs to, for the page the browser comes back to. */
+export async function signupForSession(sessionId: string) {
+  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null;
+  const s = await store();
+  const [p] = await s.db.select().from(s.pendingSignups).where(s.eq(s.pendingSignups.stripeSessionId, sessionId));
+  return p ?? null;
+}
+
+/** Recent sign-ups, paid and free, for the administrators. */
+export async function recentSignups(limit = 60) {
+  const s = await store();
+  const users = await s.db.select({
+    id: s.users.id, name: s.users.name, email: s.users.email, createdAt: s.users.createdAt, verified: s.users.emailVerifiedAt, lastLoginAt: s.users.lastLoginAt,
+    firm: s.accounts.name, kind: s.accounts.kind, accountId: s.accounts.id,
+  }).from(s.users).innerJoin(s.accounts, s.eq(s.accounts.id, s.users.accountId)).orderBy(s.desc(s.users.createdAt)).limit(limit);
+  const waiting = await s.db.select().from(s.pendingSignups).where(s.inArray(s.pendingSignups.status, ["pending", "expired", "taken", "creating"])).orderBy(s.desc(s.pendingSignups.createdAt)).limit(30);
+  const ms = users.length ? await s.db.select({ accountId: s.memberships.accountId }).from(s.memberships).where(s.and(s.inArray(s.memberships.accountId, users.map((u) => u.accountId)), s.eq(s.memberships.status, "active"))) : [];
+  const member = new Set(ms.map((x) => x.accountId));
+  return {
+    users: users.map((u) => ({ ...u, member: member.has(u.accountId) })),
+    waiting: waiting.map((w) => ({ id: w.id, name: w.name, email: w.email, firm: w.firm, status: w.status, problem: w.problem, createdAt: w.createdAt })),
+  };
 }

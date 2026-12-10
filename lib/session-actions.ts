@@ -1,7 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { fromIosApp } from "./in-app";
+import { accountantSignupPlan, SIGNUP_COOKIE } from "./signup-pay";
+import { startSignupCheckout } from "./billing";
 import {
+  signUpProblems, hashPassword, normaliseEmail,
   createAccount, signIn, signOut, changePassword, updateProfile, requestPasswordReset, resetPassword, currentUser, emailReady,
   sendEmailCheck, siteOrigin,
 } from "./auth";
@@ -15,10 +20,31 @@ const safeNext = (v: FormDataEntryValue | null) => {
 export interface FormState { problems: string[]; done?: string }
 
 export async function signUpAction(_: FormState, f: FormData): Promise<FormState> {
-  const r = await createAccount({
+  const input = {
     name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), password: String(f.get("password") ?? ""),
-    firm: String(f.get("firm") ?? ""), kind: f.get("kind") === "company" ? "company" : "practice", agreed: f.get("agreed") === "yes",
-  });
+    firm: String(f.get("firm") ?? ""), kind: (f.get("kind") === "company" ? "company" : "practice") as "company" | "practice", agreed: f.get("agreed") === "yes",
+  };
+  // Accountants pay for the membership first; the account is made once the payment is confirmed.
+  if (input.kind === "practice") {
+    if (await fromIosApp()) return { problems: ["Accountant accounts can't be made in the app. Choose \"My company\" to make a company account here."] };
+    const plan = await accountantSignupPlan();
+    if (plan) {
+      const problems = await signUpProblems(input);
+      if (problems.length) return { problems };
+      let url: string | undefined;
+      try {
+        const started = await startSignupCheckout({ email: normaliseEmail(input.email), name: input.name.trim(), firm: input.firm.trim(), passwordHash: await hashPassword(input.password) }, plan);
+        if (!started.ok || !started.url || !started.signupId) return { problems: [started.problem ?? "The payment page couldn't be opened. Try again in a moment."] };
+        (await cookies()).set(SIGNUP_COOKIE, started.signupId, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 86_400 });
+        url = started.url;
+      } catch (e) {
+        console.error("paid sign-up", String((e as Error)?.message ?? e).slice(0, 300));
+        return { problems: ["The payment page couldn't be opened. Try again in a moment, or open a ticket from the contact page."] };
+      }
+      redirect(url);
+    }
+  }
+  const r = await createAccount(input);
   if (!r.ok) return { problems: r.problems };
   // Came from the deadline checker: go on to adding that company once the email is confirmed.
   const company = String(f.get("company") ?? "").toUpperCase();

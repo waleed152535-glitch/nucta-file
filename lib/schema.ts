@@ -474,3 +474,25 @@ export const ticketMessages = pgTable("nf_ticket_messages", {
   body: text("body").notNull(),
   createdAt: now(),
 }, (t) => [index("ticket_messages_ticket_idx").on(t.ticketId)]);
+
+/**
+ * An accountant's sign-up waiting for its membership payment (build 70). The
+ * account is only made once Stripe confirm the payment; until then nothing but
+ * these details exists, and the password is kept hashed like any other.
+ */
+export const pendingSignups = pgTable("nf_pending_signups", {
+  id: id(),
+  email: text("email").notNull(),
+  name: text("name").notNull(),
+  firm: text("firm").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  planKey: text("plan_key").notNull(),
+  stripeSessionId: text("stripe_session_id"),
+  /** pending | creating | done | expired | taken (the email got an account meanwhile: refund) */
+  status: text("status").notNull().default("pending"),
+  accountId: text("account_id"),
+  userId: text("user_id"),
+  problem: text("problem"),
+  createdAt: now(),
+  doneAt: timestamp("done_at", { withTimezone: true }),
+}, (t) => [index("pending_signups_session_idx").on(t.stripeSessionId), index("pending_signups_email_idx").on(t.email)]);

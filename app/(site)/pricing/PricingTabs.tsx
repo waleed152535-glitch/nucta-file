@@ -98,9 +98,9 @@ export default function PricingTabs({ v }: { v: PricingView }) {
           <div className="p-grid two">
             <Card name="Dormant company" who="A company that didn't trade in the year" price={pounds(v.dormant)} per={`${later}per company per year`}
               items={["Dormant accounts for Companies House", "Nil CT600 to HMRC, if HMRC asked for one", "Ready in a few minutes", "Bulk filing for several dormant companies"]}
-              cta="File a dormant company" href="/sign-up" />
+              cta="File a dormant company" href="/sign-up?as=company" />
             <Card name="Trading company" who="Micro-entity or small company accounts" price={pounds(v.trading)} per={`${later}per company per year`}
-              items={filing} cta="Get started" href="/sign-up" featured />
+              items={filing} cta="Get started" href="/sign-up?as=company" featured />
           </div>
         </div>
       )}

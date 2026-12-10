@@ -64,6 +64,10 @@ export const LATER_STATEMENTS = [
   'CREATE UNIQUE INDEX IF NOT EXISTS "tickets_ref_unique" ON "nf_tickets" ("ref")',
   `CREATE TABLE IF NOT EXISTS "nf_ticket_messages" ("id" text PRIMARY KEY NOT NULL, "ticket_id" text NOT NULL REFERENCES "nf_tickets"("id") ON DELETE cascade, "from_team" boolean DEFAULT false NOT NULL, "author_name" text NOT NULL, "body" text NOT NULL, "created_at" timestamp with time zone DEFAULT now() NOT NULL)`,
   'CREATE INDEX IF NOT EXISTS "ticket_messages_ticket_idx" ON "nf_ticket_messages" USING btree ("ticket_id")',
+  // Accountants pay before the account exists (build 70): the details wait here until Stripe confirm the payment.
+  `CREATE TABLE IF NOT EXISTS "nf_pending_signups" ("id" text PRIMARY KEY NOT NULL, "email" text NOT NULL, "name" text NOT NULL, "firm" text NOT NULL, "password_hash" text NOT NULL, "plan_key" text NOT NULL, "stripe_session_id" text, "status" text DEFAULT 'pending' NOT NULL, "account_id" text, "user_id" text, "problem" text, "created_at" timestamp with time zone DEFAULT now() NOT NULL, "done_at" timestamp with time zone)`,
+  'CREATE INDEX IF NOT EXISTS "pending_signups_session_idx" ON "nf_pending_signups" USING btree ("stripe_session_id")',
+  'CREATE INDEX IF NOT EXISTS "pending_signups_email_idx" ON "nf_pending_signups" USING btree ("email")',
 ];
 
 let done: Promise<void> | null = null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { confirmLaterAction, emailConfirmedYet, resendEmailCheckAction, signOutAction, type FormState } from "@/lib/session-actions";
 
@@ -14,7 +14,11 @@ export default function ConfirmEmail({ email, next, failed, support }: { email: 
     const t = setInterval(async () => { if (await emailConfirmedYet()) { clearInterval(t); router.replace(next); } }, 4000);
     return () => clearInterval(t);
   }, [next, router]);
+  // After a short wait, carrying on is always offered: an email in spam shouldn't stop anyone getting in.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setWaited(true), 20_000); return () => clearTimeout(t); }, []);
   const cantSend = failed || s.problems.some((p) => /couldn't be sent/i.test(p));
+  const offerLater = cantSend || waited;
 
   return (
     <div className="auth-card verify-card">
@@ -36,7 +40,7 @@ export default function ConfirmEmail({ email, next, failed, support }: { email: 
       </form>
       {s.done && <p className="confirm-msg good">{s.done}</p>}
       {s.problems.length > 0 && <p className="confirm-msg bad">{s.problems.join(" ")}</p>}
-      {cantSend && (
+      {offerLater && (
         <form action={confirmLaterAction} style={{ marginTop: 10 }}>
           <input type="hidden" name="next" value={next} />
           <button type="submit" className="s-btn quiet big" style={{ width: "100%" }}>Carry on and confirm later</button>

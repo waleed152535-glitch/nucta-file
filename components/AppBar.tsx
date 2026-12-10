@@ -23,6 +23,7 @@ const ADMIN = [
   { href: "/support", label: "Support desk" },
   { href: "/live-filing", label: "Live filing" },
   { href: "/payments", label: "Payments" },
+  { href: "/signups", label: "New sign-ups" },
   { href: "/gateway", label: "HMRC test console" },
   { href: "/companies-house", label: "Companies House console" },
   { href: "/log", label: "Submission log" },

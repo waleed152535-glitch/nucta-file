@@ -109,7 +109,7 @@ export const currentUser = cache(async (): Promise<SignedInUser | null> => {
   }
 });
 
-async function startSession(userId: string): Promise<void> {
+export async function startSession(userId: string): Promise<void> {
   const s = await store();
   const token = randomBytes(32).toString("base64url");
   const ua = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
@@ -128,6 +128,21 @@ async function claimOldCompanies(accountId: string, email: string) {
 }
 
 export interface SignUpInput { name: string; email: string; password: string; firm: string; kind: "practice" | "company"; agreed: boolean }
+
+/** The checks a sign-up must pass before anything is made: the problems to show, in order. */
+export async function signUpProblems(i: SignUpInput): Promise<string[]> {
+  const problems: string[] = [];
+  const email = normaliseEmail(i.email);
+  if (i.name.trim().length < 2) problems.push("Enter your name.");
+  const ep = emailProblem(email); if (ep) problems.push(ep);
+  if (i.firm.trim().length < 2) problems.push(i.kind === "company" ? "Enter the company's name." : "Enter your firm's name.");
+  const pp = passwordProblem(i.password, email); if (pp) problems.push(pp);
+  if (!i.agreed) problems.push("Agree to the terms and the privacy notice to create an account.");
+  if (problems.length) return problems;
+  const s = await store();
+  const [existing] = await s.db.select({ id: s.users.id }).from(s.users).where(s.eq(s.users.email, email));
+  return existing ? ["There's already an account with this email. Sign in instead, or reset the password."] : [];
+}
 
 export async function createAccount(i: SignUpInput): Promise<{ ok: boolean; problems: string[]; userId?: string }> {
   const problems: string[] = [];
